@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.16.0
+- No cross-document view transitions: while one ran, its layer received the clicks, so a link clicked right after a page opened did nothing. A site that wants a fade animates its own content with plain CSS.
+
 ## 0.15.0
 - `TabBar` rebuilt: constant height, no safe-area sizing, room reserved without `:has`. Put it first in `<body>` and drop `viewport-fit=cover`.
 

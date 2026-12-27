@@ -56,11 +56,6 @@
   }
 }
 
-/* Cross-document view transitions, on wide screens only: on phones a page change is instant. */
-@media (min-width: 64rem) {
-  @view-transition { navigation: auto; }
-}
-
 /* Phones: nothing moves on a page change or in the bottom bar. */
 @media (max-width: 63.99rem) {
   /* A smooth scroll here would also animate the position restored by "back". */
@@ -187,7 +182,6 @@ textarea:-webkit-autofill {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  @view-transition { navigation: none; }
   a, button, [role='option'], [role='button'], summary, input, textarea, select,
   .tk-faq-panel, .tk-collapse, .tk-menu,
   .frame, .frame::before, .frame::after, .tick-card, .tick-card::before, .tick-card::after,
