@@ -1,50 +1,25 @@
 {
   "name": "@timskp/timui",
-  "version": "0.17.0",
+  "version": "0.16.0",
   "description": "timui, the timskp design system: CSS tokens, base styles and Astro components shared by timlib, timtools and timsuite.",
   "type": "module",
   "private": true,
   "license": "UNLICENSED",
-  "keywords": [
-    "astro-component",
-    "withastro",
-    "design-system",
-    "timskp"
-  ],
-  "repository": {
-    "type": "git",
-    "url": "git+ssh://git@github.com/timskp/timui.git"
-  },
+  "keywords": ["astro-component", "withastro", "design-system", "timskp"],
+  "repository": { "type": "git", "url": "git+ssh://git@github.com/timskp/timui.git" },
   "exports": {
     ".": "./src/index.ts",
     "./styles/*": "./src/styles/*",
     "./components/*": "./src/components/*",
-    "./assets/*": "./src/assets/*",
-    "./motion/*": "./src/motion/*"
+    "./assets/*": "./src/assets/*"
   },
-  "files": [
-    "src",
-    "README.md",
-    "CHANGELOG.md"
-  ],
+  "files": ["src", "README.md", "CHANGELOG.md"],
   "scripts": {
     "build:tailwind": "node scripts/build-tailwind.mjs",
     "check:tokens": "node scripts/build-tailwind.mjs --check"
   },
   "peerDependencies": {
-    "astro": ">=5",
-    "gsap": ">=3.12",
-    "lenis": ">=1.1"
+    "astro": ">=5"
   },
-  "engines": {
-    "node": ">=22"
-  },
-  "peerDependenciesMeta": {
-    "gsap": {
-      "optional": true
-    },
-    "lenis": {
-      "optional": true
-    }
-  }
+  "engines": { "node": ">=22" }
 }
