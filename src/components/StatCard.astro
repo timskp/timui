@@ -1,0 +1,26 @@
+---
+/** A big number that counts up, with what it counts. Give it a real number only. */
+import ArrowIcon from './ArrowIcon.astro'
+import Icon, { type IconName } from './Icon.astro'
+
+interface Props {
+  value: number
+  label: string
+  href?: string
+  icon?: IconName
+  class?: string
+}
+const { value, label, href, icon, class: className = '' } = Astro.props
+const Tag = href ? 'a' : 'div'
+---
+
+<Tag href={href} class:list={['frame flex min-h-36 flex-col justify-between gap-6 sm:min-h-44 sm:gap-8 border border-border bg-card p-4 text-fg no-underline sm:p-6', href && 'hover:bg-surface-hover', className]} data-spotlight>
+  <span class="flex items-start justify-between gap-3">
+    <span class="tk-headline tabular-nums" data-count={value}>{value}</span>
+    {icon && <Icon name={icon} class="size-6 shrink-0" />}
+  </span>
+  <span class="flex items-center justify-between gap-3 font-mono text-xs uppercase tracking-wider text-fg-muted">
+    {label}
+    {href && <ArrowIcon direction="right" />}
+  </span>
+</Tag>

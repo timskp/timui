@@ -1,0 +1,30 @@
+---
+/** Square-cornered tile of a link grid: icon, name, one line and an optional count. */
+import ArrowIcon from './ArrowIcon.astro'
+import Icon, { type IconName } from './Icon.astro'
+
+interface Props {
+  href: string
+  title: string
+  text?: string
+  icon?: IconName
+  meta?: string
+  class?: string
+}
+const { href, title, text, icon, meta, class: className = '' } = Astro.props
+---
+
+<a href={href} class:list={['group flex min-h-64 flex-col justify-between gap-10 bg-bg p-6 text-fg no-underline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent sm:p-8', className]} data-spotlight>
+  <span class="flex items-start justify-between gap-4">
+    {icon && (
+      <span class="flex size-14 items-center justify-center border border-border-strong text-accent group-hover:border-accent group-hover:bg-accent group-hover:text-bg group-hover:transition-colors">
+        <Icon name={icon} class="size-6" />
+      </span>
+    )}
+    {meta && <span class="font-mono text-xs text-fg-muted">{meta}</span>}
+  </span>
+  <span class="flex flex-col gap-2">
+    <span class="flex items-center justify-between gap-4"><span class="tk-title">{title}</span><ArrowIcon direction="up-right" class="size-6 shrink-0" /></span>
+    {text && <span class="max-w-sm text-md text-fg-muted">{text}</span>}
+  </span>
+</a>

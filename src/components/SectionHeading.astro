@@ -1,0 +1,21 @@
+---
+/** Kicker, heading and intro of a section, always left aligned. Extra content goes in the slot. */
+interface Props {
+  kicker?: string
+  title: string
+  text?: string
+  level?: 1 | 2
+  size?: 'display' | 'headline' | 'title'
+  id?: string
+  class?: string
+}
+const { kicker, title, text, level = 2, size = level === 1 ? 'display' : 'headline', id, class: className = '' } = Astro.props
+const Tag = `h${level}` as 'h1' | 'h2'
+---
+
+<div class:list={['flex flex-col items-start gap-5', className]}>
+  {kicker && <p class="tk-kicker" data-reveal>{kicker}</p>}
+  <Tag id={id} class={`tk-${size}`} data-split>{title}</Tag>
+  {text && <p class="tk-lead max-w-xl" data-reveal data-reveal-delay="0.1">{text}</p>}
+  <slot />
+</div>

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.17.0
+- Marketing page pieces, all opt-in: `styles/marketing.css` (display type, full-width bands, entrance states), `motion/motion.js` (GSAP scroll and pointer effects, Lenis smooth scroll), `Preloader`, `MenuOverlay`, `LanguageMenu`, `Mark`, `SectionHeading`, `Marquee`, `TileField`, `FeatureRow`, `StatCard`, `MediaCard`, `LinkTile`, `FeatureGrid`, `MegaFooter`, `MetalShader`. Nothing existing changes.
+
 ## 0.16.0
 - No cross-document view transitions: while one ran, its layer received the clicks, so a link clicked right after a page opened did nothing. A site that wants a fade animates its own content with plain CSS.
 

@@ -7,7 +7,7 @@ Token names mirror the Figma variables (`color/bg` is `--color-bg`). Figma is th
 ## Install
 
 ```json
-"@timskp/timui": "github:timskp/timui#v0.12.0"
+"@timskp/timui": "github:timskp/timui#v0.17.0"
 ```
 
 The repo is public, so no token is needed in Cloudflare builds. Never commit font files or anything licensed here.
@@ -68,6 +68,31 @@ Put this in `<head>` before the CSS (change the key if you set `storageKey` on `
   } catch {}
 </script>
 ```
+
+## Marketing pages
+
+Opt-in pieces for landing pages; a site that does not import them is unaffected. Install `gsap` and `lenis` in the site, import `@timskp/timui/styles/marketing.css`, and run:
+
+```js
+import { initMotion, initPointer } from '@timskp/timui/motion/motion.js'
+initMotion()
+initPointer()
+```
+
+In `<head>`, before the CSS, set the two classes the entrance states need (both are removed if the script never runs):
+
+```html
+<script is:inline>
+  var d = document.documentElement
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    d.classList.add('tk-motion')
+    try { if (!sessionStorage.getItem('tk-preloaded') && !/bot|crawl|spider|lighthouse/i.test(navigator.userAgent)) d.classList.add('tk-preload') } catch {}
+    setTimeout(function () { if (!d.dataset.motion) d.classList.remove('tk-motion', 'tk-preload') }, 4000)
+  }
+</script>
+```
+
+Attributes read by the script: `data-reveal` (`"clip"`), `data-reveal-delay`, `data-split`, `data-scrub-words`, `data-parallax`, `data-count`, `data-spotlight`, `data-pan`, `data-cursor`.
 
 ## Releasing
 
