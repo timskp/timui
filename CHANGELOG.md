@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.20.2
+- The affiliate icon sits on the line of its button (left on wide screens, right on small ones); nothing is positioned over it.
+
 ## 0.20.1
 - The affiliate icon sits faint just above the button it marks and takes no room (`library/PartnerNote` wraps the button); `Tooltip` takes `align="end"`.
 
