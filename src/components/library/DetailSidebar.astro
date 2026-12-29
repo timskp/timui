@@ -24,8 +24,10 @@ const variants = {
   <div class="frame border border-border bg-card p-5">
     <div class="flex items-center gap-3">
       {customLogo ? <slot name="logo" /> : <ToolLogo name={name} src={logoSrc} size={logoSize} />}
-      <p class="min-w-0 truncate text-sm font-semibold text-fg">{name}</p>
-      {partner && <PartnerNote {...partner} variant="end" />}
+      <div class="flex min-w-0 items-center">
+        <p class="min-w-0 truncate text-sm font-semibold text-fg">{name}</p>
+        {partner && <PartnerNote {...partner} />}
+      </div>
     </div>
     {actions.length > 0 && (
       <div class="mt-4 flex flex-col gap-2">

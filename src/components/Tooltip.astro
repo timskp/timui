@@ -2,11 +2,9 @@
 interface Props {
   text: string
   side?: 'top' | 'bottom'
-  /** 'end' keeps the bubble inside a block when the trigger sits at its right edge; 'edge' when it is at the right on small screens and at the left on wide ones. */
-  align?: 'center' | 'end' | 'edge'
   class?: string
 }
-const { text, side = 'top', align = 'center', class: className = '' } = Astro.props
+const { text, side = 'top', class: className = '' } = Astro.props
 const id = `tip-${Math.random().toString(36).slice(2, 8)}`
 ---
 
@@ -16,10 +14,9 @@ const id = `tip-${Math.random().toString(36).slice(2, 8)}`
     id={id}
     role="tooltip"
     class:list={[
-      'pointer-events-none absolute z-50 w-max max-w-64 border border-border-strong bg-surface px-2.5 py-1.5 text-label leading-snug text-fg opacity-0 shadow-2xl transition-opacity duration-150',
+      'pointer-events-none absolute left-1/2 z-50 w-max max-w-64 -translate-x-1/2 border border-border-strong bg-surface px-2.5 py-1.5 text-label leading-snug text-fg opacity-0 shadow-2xl transition-opacity duration-150',
       'group-hover/tip:opacity-100 group-focus-within/tip:opacity-100',
       side === 'top' ? 'bottom-full mb-2' : 'top-full mt-2',
-      align === 'end' ? 'right-0' : align === 'edge' ? 'right-0 lg:right-auto lg:left-0' : 'left-1/2 -translate-x-1/2',
     ]}
   >{text}</span>
 </span>

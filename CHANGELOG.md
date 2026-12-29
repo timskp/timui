@@ -1,7 +1,7 @@
 # Changelog
 
 ## 0.20.3
-- The affiliate mark has a place per context (`PartnerNote` `variant`): after a button that starts a line, before one at the right of a row, at the end of the logo and name line in an item page. The button never moves.
+- The affiliate mark is written right after the name (`library/PartnerNote`); buttons are as without it.
 
 ## 0.20.2
 - The affiliate icon sits on the line of its button (left on wide screens, right on small ones); nothing is positioned over it.

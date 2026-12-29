@@ -1,32 +1,14 @@
 ---
-/**
- * Affiliate mark: a faint 12px icon in the flow of a line, never positioned over anything. Without `href`
- * (not a partner link) nothing is added. Where it goes depends on the place, chosen by `variant`:
- * - `after`: wraps an outbound button that starts a line; the icon follows it, in the free space.
- * - `before`: wraps a button that sits at the right of a row; the icon is at its left on wide screens and at its
- *   right on small ones. Either way the button keeps its place and width, and nothing goes into the margins.
- * - `end`: the icon alone, pushed to the end of a logo and name line. `mobileOnly` hides it on wide screens.
- */
+/** Affiliate mark: a faint 12px icon written right after the name of what is linked. Without `href` nothing is shown. */
 import Icon from '../Icon.astro'
 import Tooltip from '../Tooltip.astro'
-interface Props { href?: string; label?: string; variant?: 'after' | 'before' | 'end'; mobileOnly?: boolean }
-const { href, label, variant = 'after', mobileOnly = false } = Astro.props
-const partner = Boolean(href && label)
-const link = 'inline-flex h-6 w-4 items-center justify-center text-fg-muted opacity-40 transition hover:text-fg hover:opacity-100 focus-visible:opacity-100'
+interface Props { href?: string; label?: string; mobileOnly?: boolean }
+const { href, label, mobileOnly = false } = Astro.props
 ---
-{variant === 'end' ? (
-  partner && (
-    <Tooltip text={label!} align="end" class:list={['ml-auto shrink-0', mobileOnly && 'lg:hidden']}>
-      <a href={href} aria-label={label} class={link}><Icon name="info" class="size-3" /></a>
-    </Tooltip>
-  )
-) : partner ? (
-  <span class="flex shrink-0 items-center gap-1">
-    <span class="flex flex-col"><slot /></span>
-    <Tooltip text={label!} align={variant === 'before' ? 'edge' : 'center'} class:list={['shrink-0', variant === 'before' && 'lg:order-first']}>
-      <a href={href} aria-label={label} class={link}><Icon name="info" class="size-3" /></a>
-    </Tooltip>
-  </span>
-) : (
-  <slot />
+{href && label && (
+  <Tooltip text={label} class:list={['ml-1.5 shrink-0 align-middle', mobileOnly && 'lg:hidden']}>
+    <a href={href} aria-label={label} class="inline-flex size-4 items-center justify-center text-fg-muted opacity-40 transition hover:text-fg hover:opacity-100 focus-visible:opacity-100">
+      <Icon name="info" class="size-3" />
+    </a>
+  </Tooltip>
 )}
