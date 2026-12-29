@@ -4,7 +4,7 @@
  * sponsor ad right below, the "On this page" index, then the slot (specs, related items).
  */
 import ArrowIcon from '../ArrowIcon.astro'
-import Disclosure from '../Disclosure.astro'
+import TableOfContents from '../site/TableOfContents.astro'
 import PartnerNote from './PartnerNote.astro'
 import ToolLogo from './ToolLogo.astro'
 interface Props { customLogo?: boolean; name?: string; logoSrc?: string; logoSize?: 'md' | 'lg'; actions?: any[]; ads?: any[]; toc?: { id: string; label: string }[]; tocLabel: string }
@@ -76,23 +76,7 @@ const variants = {
     </div>
   )}
 
-  {toc.length > 1 && (
-    <Disclosure
-      summary={tocLabel}
-      class="hidden lg:block"
-      triggerClass="px-5 py-3.5 font-mono text-2xs font-normal uppercase tracking-widest text-fg-muted transition-colors"
-    >
-      <nav aria-label={tocLabel}>
-        <ul class="space-y-2 text-small">
-          {toc.map((entry) => (
-            <li>
-              <a href={`#${entry.id}`} class="block text-fg-muted transition-colors hover:text-accent">{entry.label}</a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-    </Disclosure>
-  )}
+  {toc.length > 1 && <TableOfContents variant="sidebar" label={tocLabel} items={toc.map((entry) => ({ id: entry.id, text: entry.label }))} />}
 
   <slot />
 </aside>

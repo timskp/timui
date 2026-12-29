@@ -1,0 +1,13 @@
+/* Styles of the components that have no <style> of their own: tiles, wordmarks, footer logo, mascot. */
+[data-theme='light'] .lockup { filter: brightness(.55); }
+.cells { display: grid; grid-template-columns: repeat(5, 1fr); gap: .75rem; }
+.cells li { display: grid; }
+.cell { min-width: 0; min-height: 11rem; align-items: flex-start; justify-content: space-between; padding: 0 !important; }
+@media (hover: hover) { .cell:hover { background: var(--color-surface-hover); } }
+.cell-icon { display: inline-flex; width: 2.75rem; height: 2.75rem; align-items: center; justify-content: center; background: var(--color-primary-soft); }
+.cell-mark { width: auto; height: .875rem; }
+.cell-name { margin-top: auto; font: 600 1rem var(--font-display); color: var(--color-fg); }
+#mascot { z-index: 40; }
+@media (max-width: 63.99rem) { .cells { grid-template-columns: 1fr 1fr; } }
+html[data-theme='light'] :is(.lockup, .cell-mark) { filter: brightness(.62); }
+.foot-logo { display: inline-flex; margin-bottom: 1rem; color: var(--color-accent); }

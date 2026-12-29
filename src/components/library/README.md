@@ -27,3 +27,5 @@ Importe de `@timskp/timui/components/library/<Nome>.astro`. Textos e dados chega
 | `TimlibLogo` | The timlib logo. |
 | `TimskpBadge` | The label of timskp's own items. |
 | `ToolLogo` | Framed logo, picture or initials of an item. |
+
+`components/Tabs.astro` is the one row of tabs, used by the filters and the prompt tabs.

@@ -1,9 +1,14 @@
 ---
-/** Table of contents: a list on wide screens, a <details> on narrow ones. Marks the heading being read. */
-interface Props { items: { id: string; text: string; depth?: number }[]; label: string }
-const { items, label } = Astro.props
+/**
+ * The one table of contents. `article`: list on wide screens, <details> on narrow ones, marks the
+ * heading being read. `sticky`: plain list that stays while the text scrolls (`--toc-top`).
+ * `sidebar`: the collapsible "On this page" card of the item sidebar.
+ */
+import Disclosure from '../Disclosure.astro'
+interface Props { items: { id: string; text: string; depth?: number }[]; label: string; variant?: 'article' | 'sticky' | 'sidebar' }
+const { items, label, variant = 'article' } = Astro.props
 ---
-{items.length > 0 && (
+{variant === 'article' && items.length > 0 && (
   <div class="toc" data-toc>
     <details>
       <summary>{label}</summary>
@@ -14,6 +19,25 @@ const { items, label } = Astro.props
       <ul>{items.map((h) => <li class:list={[(h.depth ?? 2) > 2 && 'sub']}><a href={`#${h.id}`} data-toc-id={h.id}>{h.text}</a></li>)}</ul>
     </nav>
   </div>
+)}
+{variant === 'sticky' && (
+<nav class="toc-page" aria-label={label}>
+  <p aria-hidden="true">{label}</p>
+  <ul>{items.map((item) => <li><a href={`#${item.id}`}>{item.text}</a></li>)}</ul>
+</nav>
+)}
+{variant === 'sidebar' && (
+  <Disclosure summary={label} class="hidden lg:block" triggerClass="px-5 py-3.5 font-mono text-2xs font-normal uppercase tracking-widest text-fg-muted transition-colors">
+    <nav aria-label={label}>
+      <ul class="space-y-2 text-small">
+        {items.map((entry) => (
+          <li>
+            <a href={`#${entry.id}`} class="block text-fg-muted transition-colors hover:text-accent">{entry.text}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </Disclosure>
 )}
 <style is:global>
   .toc { border-bottom: 1px solid var(--color-border); }
@@ -32,6 +56,13 @@ const { items, label } = Astro.props
     .toc details nav { padding: 0 clamp(1.25rem, 3vw, 2.5rem) 1rem; }
     .toc details ul { margin: 0; }
   }
+  /* The plain sticky list (legal pages). */
+  .toc-page { position: sticky; top: var(--toc-top, 6rem); }
+  .toc-page p { margin: 0 0 .75rem; font: 500 .75rem var(--font-mono); text-transform: uppercase; color: var(--color-fg-muted); }
+  .toc-page ul { margin: 0; padding: 0; list-style: none; }
+  .toc-page a { display: block; padding: .4rem 0; font-size: .875rem; line-height: 1.4; color: var(--color-fg-body); }
+  .toc-page a:hover { color: var(--color-accent); }
+  @media (max-width: 48rem) { .toc-page { position: static; } .toc-page a { padding: .55rem 0; } }
 </style>
 <script>
   import { onPage } from '../../scripts/page.js'

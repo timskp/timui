@@ -5,7 +5,7 @@
  */
 import SearchInput from '../SearchInput.astro'
 import FilterTabs from './FilterTabs.astro'
-import '../../styles/pages.css'
+import '../../styles/finder.css'
 
 interface Props { list: string; label: string; none: string; clear?: string; tags?: { value: string; label: string }[]; all?: string }
 const { list, label, none, clear, tags = [], all = '' } = Astro.props

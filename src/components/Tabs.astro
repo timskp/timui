@@ -1,0 +1,22 @@
+---
+/**
+ * The one row of underlined tabs: filter tabs (`pressed`, one pressed at a time) or a tab list
+ * (`selected`). Each item brings the attributes its script reads.
+ */
+interface Props { items: { label: string; attrs?: Record<string, unknown> }[]; mode?: 'pressed' | 'selected'; list?: boolean; class?: string; [key: string]: unknown }
+const { items, mode = 'pressed', list = false, class: className, ...rest } = Astro.props
+const Tag = list ? 'ul' : 'div'
+const button = 'shrink-0 cursor-pointer border-b-2 border-transparent py-3 text-sm font-medium text-fg-muted transition-colors hover:text-fg'
+const state = mode === 'selected' ? 'flex items-center aria-selected:border-accent aria-selected:text-fg' : 'aria-pressed:border-accent aria-pressed:text-fg'
+---
+<Tag class={className} {...rest}>
+  <slot />
+  {items.map((item, i) => {
+    const control = (
+      <button type="button" {...(mode === 'selected' ? { role: 'tab', 'aria-selected': i === 0 ? 'true' : 'false', tabindex: i === 0 ? 0 : -1 } : { 'aria-pressed': i === 0 ? 'true' : 'false' })} {...item.attrs} class:list={[button, state]}>
+        <span>{item.label}</span>
+      </button>
+    )
+    return list ? <li>{control}</li> : control
+  })}
+</Tag>

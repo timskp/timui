@@ -2,6 +2,7 @@
 // The one toolbar every collection listing uses: search, filters, sort and "load more".
 // Cards are slotted in and describe themselves with data-resource-card, data-title, data-added,
 // data-search, data-sponsored, data-sponsored-priority and one data-<filter key> per filter.
+import Tabs from '../Tabs.astro'
 import Select from '../Select.astro'
 import SearchInput from '../SearchInput.astro'
 import Icon from '../Icon.astro'
@@ -38,19 +39,9 @@ const groups = [
 <section data-filter-root={filterId} data-page-size={pageSize} class="space-y-8">
   <h2 class="sr-only">{text.results}</h2>
   {tabs && (
-    <div role="group" aria-label={text.collection} class="flex gap-6 overflow-x-auto border-b border-border">
+    <Tabs role="group" aria-label={text.collection} class="flex gap-6 overflow-x-auto border-b border-border" items={[{ id: '', label: text.all }, ...tabs].map((type) => ({ label: type.label, attrs: { 'data-type-tab': type.id } }))}>
       <input type="hidden" data-filter-collection value="" />
-      {[{ id: '', label: text.all }, ...tabs].map((type) => (
-        <button
-          type="button"
-          data-type-tab={type.id}
-          aria-pressed={type.id === '' ? 'true' : 'false'}
-          class="shrink-0 cursor-pointer border-b-2 border-transparent py-3 text-sm font-medium text-fg-muted transition-colors hover:text-fg aria-pressed:border-accent aria-pressed:text-fg"
-        >
-          {type.label}
-        </button>
-      ))}
-    </div>
+    </Tabs>
   )}
 
   <!-- Open inline filter & sort toolbar (no outer card) -->

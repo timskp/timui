@@ -1,12 +1,7 @@
 ---
 /** The library's filter tabs: one pressed at a time. Each button carries `data-tag`. */
+import Tabs from '../Tabs.astro'
 interface Props { items: { value: string; label: string }[]; class?: string }
 const { items, class: className } = Astro.props
 ---
-<ul class:list={['m-0 flex list-none flex-wrap gap-x-5 p-0', className]}>
-  {items.map((item, i) => (
-    <li>
-      <button type="button" data-tag={item.value} aria-pressed={i === 0 ? 'true' : 'false'} class="shrink-0 cursor-pointer border-b-2 border-transparent py-3 text-sm font-medium text-fg-muted transition-colors hover:text-fg aria-pressed:border-accent aria-pressed:text-fg">{item.label}</button>
-    </li>
-  ))}
-</ul>
+<Tabs list class={['m-0 flex list-none flex-wrap gap-x-5 p-0', className].filter(Boolean).join(' ')} items={items.map((item) => ({ label: item.label, attrs: { 'data-tag': item.value } }))} />

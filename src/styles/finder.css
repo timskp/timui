@@ -1,0 +1,5 @@
+/* Search and filters. */
+.finder { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; padding: 1.25rem var(--pad); }
+.finder > :first-child { flex: 1 1 16rem; max-width: 28rem; }
+.finder-none { margin: 0; padding: 3rem var(--pad); color: var(--color-fg-muted); }
+[data-find][hidden], [data-find-group][hidden], .finder-none[hidden] { display: none !important; }

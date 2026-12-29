@@ -80,4 +80,4 @@ Try a change locally before tagging: `npm link` in this repo, then `npm link @ti
 
 ## Rule
 
-Every interface component of every timskp site lives here. Missing a piece? Add it here and import it. Lists: `src/components/site/README.md` and `src/components/library/README.md`.
+timui is a design system: it holds components only (button, field, card, FAQ, menu, search and the like). Missing a component? Add it here and import it. Whole page sections live in their own site, assembled from these components. Lists: `src/components/site/README.md` and `src/components/library/README.md`.

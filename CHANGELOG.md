@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.19.0
+- Components only: the page sections of timskp.com moved back to that site, with their styles and `scripts/flow.js`. `styles/{sections,pages,grid,flow,blocks}.css` are gone; `styles/components.css` and `styles/finder.css` keep what components need.
+- One `Tabs` piece for the three tab rows and one `TableOfContents` (variants `article`, `sticky`, `sidebar`); `PageToc` removed.
+- Project items no longer have an arrow.
+
 ## 0.18.0
 - Every interface component of the sites now lives here: `components/site/` (timskp.com) and `components/library/` (timlib), with their scripts, styles (`styles/library.css` and the site styles) and shared helpers (`lib/card`, `lib/logo`, `lib/order`). Texts and data come in as props.
 
