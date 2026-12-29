@@ -1,0 +1,25 @@
+---
+/** Sticky side column (slots `toc` and `share`) beside the article. Narrow: toc above, share below. */
+---
+<div class="article-layout">
+  <aside>
+    <div class="article-sticky">
+      <slot name="toc" />
+      <slot name="share" />
+    </div>
+  </aside>
+  <article><slot /></article>
+</div>
+<style is:global>
+  .article-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); }
+  .article-layout > aside { border-right: 1px solid var(--color-border); }
+  .article-sticky { position: sticky; top: 1rem; max-height: calc(100svh - 2rem); overflow-y: auto; }
+  .article-layout > article { min-width: 0; padding: clamp(2rem, 4vw, 3rem) clamp(1.25rem, 3vw, 2.5rem) 3.5rem; }
+  .article-layout > article > * { max-width: 44rem; margin-inline: auto; }
+  @media (max-width: 60rem) {
+    .article-layout { grid-template-columns: minmax(0, 1fr); }
+    .article-layout > aside, .article-sticky { display: contents; }
+    .article-layout > article { order: 1; }
+    .article-layout .share { order: 2; border-top: 1px solid var(--color-border); }
+  }
+</style>

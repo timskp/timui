@@ -1,0 +1,19 @@
+<script is:inline>
+  if (!window.__timlibPromptCopyBound) {
+    window.__timlibPromptCopyBound = true
+    document.addEventListener('click', async (e) => {
+      const btn = e.target.closest?.('[data-copy-prompt]')
+      if (!btn) return
+      e.preventDefault()
+      e.stopPropagation()
+      const labelEl = btn.querySelector('[data-copy-text]')
+      try {
+        await navigator.clipboard.writeText(btn.getAttribute('data-copy-prompt') || '')
+        if (labelEl) labelEl.textContent = btn.getAttribute('data-copied-label')
+        setTimeout(() => {
+          if (labelEl) labelEl.textContent = btn.getAttribute('data-copy-label')
+        }, 1600)
+      } catch {}
+    })
+  }
+</script>

@@ -1,0 +1,22 @@
+---
+// The one heading of a page section, with an optional "view all" link on the right.
+import ArrowIcon from '../ArrowIcon.astro'
+
+interface Props {
+  title?: string
+  href?: string
+  linkLabel?: string
+}
+
+const { title, href, linkLabel } = Astro.props
+---
+
+<div class="mb-4 flex items-center justify-between gap-4">
+  <h2 class="text-xs font-semibold uppercase tracking-widest text-fg-muted">{title}</h2>
+  {href && (
+    <a href={href} class="inline-flex shrink-0 items-center gap-1.5 text-xs text-fg-muted transition-colors hover:text-accent">
+      <span>{linkLabel}</span>
+      <ArrowIcon direction="right" class="size-3.5" />
+    </a>
+  )}
+</div>

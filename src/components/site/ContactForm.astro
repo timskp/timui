@@ -1,0 +1,47 @@
+---
+/** Public form of every site: put timui fields inside. `url` is the backend the form posts to. */
+import ArrowIcon from '../ArrowIcon.astro'
+import Button from '../Button.astro'
+
+export interface FormText { sending: string; ok: string; invalid: string; rate: string; error: string; verify: string; unavailable: string; privacy: string; policy: string; noscript: string }
+interface Props { url?: string; locale: string; submitLabel: string; text: FormText; privacyHref: string; siteKey?: string; class?: string }
+const { url, locale, submitLabel, text, privacyHref, siteKey = '', class: className } = Astro.props
+const action = url?.trim()
+---
+<form
+  action={action || undefined}
+  method="post"
+  novalidate
+  data-form
+  data-sending={text.sending}
+  data-ok={text.ok}
+  data-invalid={text.invalid}
+  data-rate={text.rate}
+  data-error={text.error}
+  data-verify={text.verify}
+  class:list={['frame space-y-4 border border-border bg-card p-6 [&_[aria-invalid=true]]:border-destructive', className]}
+>
+  <input type="hidden" name="locale" value={locale} />
+  <div class="hidden" aria-hidden="true">
+    <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+  </div>
+
+  <slot />
+
+  {siteKey && action && <div class="cf-turnstile" data-sitekey={siteKey} data-theme="auto" data-size="flexible" />}
+  {siteKey && action && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer />}
+
+  <Button type="submit" disabled={!action}>
+    <span>{submitLabel}</span>
+    <ArrowIcon direction="right" class="size-3.5" />
+  </Button>
+  <p data-form-status role="status" class="text-sm text-fg empty:hidden">{action ? '' : text.unavailable}</p>
+  <p class="text-xs text-fg-muted">
+    {text.privacy} <a href={privacyHref} class="text-accent underline">{text.policy}</a>
+  </p>
+  <noscript><p class="text-sm text-fg">{text.noscript}</p></noscript>
+</form>
+
+<script>
+  import '../../scripts/forms.js'
+</script>

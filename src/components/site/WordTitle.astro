@@ -1,0 +1,13 @@
+---
+/** Heading revealed word by word. "|" breaks the line; the last line takes the accent. */
+interface Props { text: string; as?: 'h1' | 'h2'; class?: string }
+const { text, as: Tag = 'h2', class: className = 'h2' } = Astro.props
+const lines = text.split('|')
+---
+<Tag class={className} data-words aria-label={lines.join(' ')}>
+  {lines.map((line, i) => (
+    <span class:list={['line', lines.length > 1 && i === lines.length - 1 && 'hl']} aria-hidden="true">
+      {line.split(' ').map((word) => <Fragment><span class="word"><span>{word}</span></span>{' '}</Fragment>)}
+    </span>
+  ))}
+</Tag>

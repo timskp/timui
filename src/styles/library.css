@@ -1,0 +1,308 @@
+/* Styles of the library pieces. */
+/* Text waits for its font (preloaded, font-display: block) instead of swapping and pushing things
+   around, and a page without a scrollbar keeps the same width as one with it. */
+html {
+  scrollbar-gutter: stable;
+  /* Never smooth on its own: it also animated the scroll position restored on page changes.
+     BaseLayout turns it on for a click on a link within the same page. */
+  scroll-behavior: auto;
+}
+
+/* Dark-artwork spotlight banners stay dark in both themes (also add class "theme-dark") */
+.hero-banner-dark {
+  background-color: var(--color-surface);
+  color: var(--color-fg);
+}
+
+.prose-timlib {
+  color: var(--color-fg-body);
+  font-family: var(--font-sans);
+  font-size: 0.96875rem;
+  line-height: 1.78;
+  width: 100%;
+}
+
+.prose-timlib h2 {
+  color: var(--color-fg);
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  margin-top: 2.5rem;
+  margin-bottom: 0.875rem;
+}
+
+.prose-timlib h3 {
+  color: var(--color-fg);
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  margin-top: 1.75rem;
+  margin-bottom: 0.6rem;
+}
+
+.prose-timlib p {
+  margin-bottom: 1.15rem;
+}
+
+.prose-timlib ul,
+.prose-timlib ol {
+  margin-bottom: 1.25rem;
+  padding-left: 1.35rem;
+  list-style: square;
+}
+
+.prose-timlib li {
+  margin-bottom: 0.45rem;
+}
+
+.prose-timlib strong {
+  color: var(--color-fg);
+  font-weight: 600;
+}
+
+.prose-timlib a {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.prose-timlib code {
+  font-family: var(--font-mono);
+  background: var(--color-muted);
+  border: 1px solid var(--color-border);
+  padding: 0.1rem 0.35rem;
+  font-size: 0.85em;
+  color: var(--color-accent-mint);
+}
+
+.prose-timlib pre {
+  margin-bottom: 1.25rem;
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  background: var(--color-card);
+  padding: 1rem;
+  font-size: 0.85rem;
+}
+
+.prose-timlib pre code {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-size: inherit;
+}
+
+/* ==========================================
+   Motion, View Transitions & Micro-interactions
+   ========================================== */
+/* Page change. Wide screens: the new content fades in while header and sidebar stay put. Phones:
+   it just appears. A plain animation on purpose: nothing lies over the page, so every click counts
+   from the first moment (a view transition swallowed the ones made while it ran). */
+@keyframes timlib-page-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
+  .page-main {
+    animation: timlib-page-in 180ms ease-out;
+  }
+}
+
+/* Phones and tablets: no sliding panels either. */
+@media (max-width: 63.99rem) {
+  .search-modal-backdrop,
+  .search-modal-dialog {
+    transition: none !important;
+  }
+}
+
+/* Smooth FAQ accordion (grid-template-rows animation) */
+.faq-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 220ms ease;
+}
+
+.faq-panel[data-open='true'] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.faq-panel-inner {
+  overflow: hidden;
+}
+
+.faq-icon-plus,
+.faq-icon-minus {
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms ease;
+}
+
+.faq-trigger[aria-expanded='true'] .faq-icon-plus {
+  opacity: 0;
+  transform: rotate(90deg) scale(0.75);
+}
+
+.faq-trigger[aria-expanded='false'] .faq-icon-minus {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.75);
+}
+
+/* Smooth Search Modal */
+.search-modal-backdrop {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.search-modal-backdrop[data-open='true'] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.search-modal-dialog {
+  opacity: 0;
+  transform: translateY(-10px) scale(0.985);
+  transition:
+    opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.search-modal-backdrop[data-open='true'] .search-modal-dialog {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* Smooth Dropdown Menus (Language switcher & CustomSelect) */
+.dropdown-menu {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-6px);
+  transition:
+    opacity 160ms ease-out,
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dropdown-menu[data-open='true'] {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+/* Smooth mobile drawer */
+.mobile-drawer {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-8px);
+  transition:
+    opacity 180ms ease-out,
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mobile-drawer[data-open='true'] {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+/* Sidebar Ad Rotator — distinct vertical swap + brief emerald attention pulse */
+@keyframes sidebar-ad-border-flash {
+  0% {
+    border-color: var(--color-ad-flash-border);
+    box-shadow: 0 0 0 1px var(--color-ad-flash-ring), 0 0 18px -6px var(--color-ad-flash-glow);
+  }
+  100% {
+    border-color: var(--color-border);
+    box-shadow: none;
+  }
+}
+
+.sidebar-ad-slide {
+  transition:
+    opacity 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease;
+}
+
+.sidebar-ad-slide[data-state='active'] {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+  z-index: 2;
+  transition-delay: 110ms;
+}
+
+.sidebar-ad-slide[data-state='exit'] {
+  opacity: 0;
+  transform: translateY(-16px) scale(0.96);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.sidebar-ad-slide[data-state='enter'] {
+  opacity: 0;
+  transform: translateY(18px) scale(0.96);
+  pointer-events: none;
+  z-index: 1;
+  transition: none;
+}
+
+.sidebar-ad-slide[data-flash='true'] {
+  animation: sidebar-ad-border-flash 1200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  a,
+  button,
+  [role='option'],
+  [role='button'],
+  summary,
+  input,
+  textarea,
+  select,
+  a svg,
+  button svg,
+  .frame,
+  .frame::before,
+  .frame::after,
+  .tick-card,
+  .tick-card::before,
+  .tick-card::after,
+  .faq-panel,
+  .faq-icon-plus,
+  .faq-icon-minus,
+  .search-modal-backdrop,
+  .search-modal-dialog,
+  .dropdown-menu,
+  .mobile-drawer,
+  .sidebar-ad-slide {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* Ads that share one space: stacked in the same cell, so nothing moves when they take turns. */
+.ad-slide {
+  transition: opacity 0.5s ease, visibility 0.5s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+.ad-slide[data-state='off'] {
+  visibility: hidden;
+  opacity: 0;
+}
+
+/* ==========================================
+   Touch screens: feel like an app
+   ========================================== */
+@media (pointer: coarse) {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* Below 16px, iOS zooms the page into a focused field. */
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  textarea {
+    font-size: 16px;
+  }
+}

@@ -1,0 +1,72 @@
+---
+/** Header dropdown with the other languages; remembers the choice. */
+import Icon from '../Icon.astro'
+import IconButton from '../IconButton.astro'
+interface Props { label: string; storageKey: string; options: { id: string; label: string; href: string; active: boolean }[] }
+const { label, storageKey, options } = Astro.props
+---
+        <div class="relative" data-lang-dropdown data-storage-key={storageKey}>
+          <IconButton label={label} data-lang-trigger aria-haspopup="menu" aria-expanded="false">
+            <Icon name="globe" class="size-4 shrink-0" />
+          </IconButton>
+
+          <nav
+            aria-label={label}
+            data-lang-menu
+            data-open="false"
+            class="dropdown-menu absolute right-0 z-50 mt-1 min-w-[96px] border border-border-strong bg-surface py-1 shadow-2xl"
+          >
+            {options.map((option) => (
+              <a
+                href={option.href}
+                data-lang-option={option.id}
+                class={`flex items-center justify-between gap-2 px-3 py-1.5 text-label font-medium transition-colors hover:bg-surface-hover hover:text-fg ${
+                  option.active ? 'bg-primary-soft text-accent-mint' : 'text-fg-muted'
+                }`}
+              >
+                <span>{option.label}</span>
+                {option.active && <Icon name="check" class="size-3 shrink-0 text-accent" />}
+              </a>
+            ))}
+          </nav>
+        </div>
+
+<script is:inline>
+  ;(() => {
+      // Language dropdown in header + persist selected locale
+      const langDropdown = document.querySelector('[data-lang-dropdown]')
+      if (langDropdown) {
+        const trigger = langDropdown.querySelector('[data-lang-trigger]')
+        const menu = langDropdown.querySelector('[data-lang-menu]')
+
+        langDropdown.querySelectorAll('[data-lang-option]').forEach((link) => {
+          link.addEventListener('click', () => {
+            const loc = link.getAttribute('data-lang-option')
+            if (loc) {
+              try { localStorage.setItem(langDropdown.dataset.storageKey, loc) } catch {}
+            }
+          })
+        })
+
+        const closeLang = () => {
+          menu?.setAttribute('data-open', 'false')
+          trigger?.setAttribute('aria-expanded', 'false')
+        }
+
+        trigger?.addEventListener('click', (e) => {
+          e.stopPropagation()
+          const isOpen = menu?.getAttribute('data-open') === 'true'
+          menu?.setAttribute('data-open', isOpen ? 'false' : 'true')
+          trigger.setAttribute('aria-expanded', isOpen ? 'false' : 'true')
+        })
+
+        document.addEventListener('click', (e) => {
+          if (!langDropdown.contains(e.target)) closeLang()
+        })
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') closeLang()
+        })
+      }
+  })()
+</script>

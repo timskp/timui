@@ -1,0 +1,11 @@
+---
+// Arrival and reload: the muted symbol fills with its colour, then the screen opens (scripts/preloader.js).
+import Logo from './TimskpLogo.astro'
+---
+<div class="preload" aria-hidden="true" data-preload>
+  <i class="preload-bg"></i>
+  <div class="preload-symbol">
+    <Logo variant="symbol" class="preload-mark dim" />
+    <Logo variant="symbol" class="preload-mark fill" />
+  </div>
+</div>

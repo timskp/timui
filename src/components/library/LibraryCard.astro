@@ -1,0 +1,39 @@
+---
+/** Compact card with the same structure for every type, so mixed rows never stretch. */
+import TimskpBadge from './TimskpBadge.astro'
+import ToolLogo from './ToolLogo.astro'
+import { CARD_SURFACE } from '../../lib/card'
+interface Props { item: any; typeLabel: string; search: string; logoSrc?: string; sponsoredLabel: string; timskpLabel: string }
+const { item, typeLabel, search, logoSrc, sponsoredLabel, timskpLabel } = Astro.props
+---
+
+<a
+  href={item.url}
+  data-resource-card
+  data-collection={item.type}
+  data-category={item.category.join(',')}
+  data-pricing={item.pricing}
+  data-sponsored={item.sponsored ? '1' : '0'}
+  data-sponsored-priority={item.sponsoredPriority}
+  data-timskp={item.byTimskp ? '1' : undefined}
+  data-title={item.title.toLowerCase()}
+  data-added={item.added}
+  data-search={search}
+  class:list={[
+    'flex min-w-0 items-start gap-4 p-4',
+    item.highlight
+      ? 'frame group border border-primary/50 bg-primary-soft/15 transition-colors hover:border-accent'
+      : CARD_SURFACE,
+  ]}
+>
+  <ToolLogo name={item.title} src={logoSrc} cover={Boolean(item.thumb)} plate={item.lightLogo} size="lg" />
+  <span class="min-w-0 flex-1">
+    <h3 class="truncate text-sm font-semibold text-fg transition-colors group-hover:text-accent">{item.title}</h3>
+    <p class="mt-1 line-clamp-2 text-xs leading-relaxed text-fg-muted">{item.summary}</p>
+    <span class="mt-2 flex items-center justify-between gap-2 font-mono text-2xs uppercase tracking-widest">
+      <span class="text-accent-mint">{typeLabel}</span>
+      {item.sponsored && <span class="text-fg-muted">{item.sponsoredBadge || sponsoredLabel}</span>}
+    </span>
+    {item.byTimskp && <TimskpBadge label={timskpLabel} class="mt-2" />}
+  </span>
+</a>

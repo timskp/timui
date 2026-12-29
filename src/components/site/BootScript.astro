@@ -1,0 +1,31 @@
+---
+/** Runs before first paint: theme, saved language, and whether the preloader or a page change is due. */
+interface Props { routePath: string | null }
+const { routePath } = Astro.props
+---
+<script is:inline define:vars={{ routePath: routePath ?? null }}>
+  ;(() => {
+    const root = document.documentElement
+    // Theme and language choices are shared with the library, hence its keys.
+    let theme = null
+    try { theme = localStorage.getItem('timlib-theme') } catch {}
+    if (theme !== 'light' && theme !== 'dark') theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+    root.dataset.theme = theme
+    // Already running: this is a change of page, not an arrival.
+    if (window.siteReady) return
+    // Ahead of the router's own listener, so the side panel can keep a history step to itself.
+    addEventListener('popstate', (e) => window.tkPopstate?.(e))
+    try {
+      const saved = localStorage.getItem('timlib-locale')
+      if (routePath === '/' && location.pathname === '/' && (saved === 'pt' || saved === 'es')) return location.replace('/' + saved + '/' + location.hash)
+    } catch {}
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    root.classList.add('motion')
+    // Arrival and reload get the preloader; moving inside the site gets the page sweep (site.css).
+    const how = performance.getEntriesByType('navigation')[0]?.type
+    const inside = how === 'back_forward' || (how !== 'reload' && document.referrer.startsWith(location.origin + '/'))
+    root.classList.add(...(inside ? ['internal', 'turning'] : ['preloading']))
+    // If the script never arrives, show everything.
+    setTimeout(() => { if (!window.siteReady) root.classList.remove('motion', 'preloading', 'turning') }, 5000)
+  })()
+</script>

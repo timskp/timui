@@ -1,0 +1,22 @@
+---
+/** Latest article in full width, search with filters, then the others in three columns. */
+import Finder from './Finder.astro'
+import PostCard from './PostCard.astro'
+interface Props { posts: { card: any; find: string; tags: string }[]; search: string; none: string; all: string; tags: { value: string; label: string }[] }
+const { posts, search, none, all, tags } = Astro.props
+---
+<section class="sec ruled blog-list">
+  <div class="wrap" id="blog-list">
+    {posts[0] && (
+      <div class="quad blog-first" data-find-group>
+        <div data-find={posts[0].find} data-tags={posts[0].tags}><PostCard {...posts[0].card} heading="h2" featured /></div>
+      </div>
+    )}
+    <Finder list="blog-list" label={search} none={none} tags={tags} all={all} />
+    {posts.length > 1 && (
+      <ul class="trio" data-find-group>
+        {posts.slice(1).map((p) => <li data-find={p.find} data-tags={p.tags}><PostCard {...p.card} heading="h2" /></li>)}
+      </ul>
+    )}
+  </div>
+</section>

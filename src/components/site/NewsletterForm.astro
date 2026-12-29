@@ -1,0 +1,30 @@
+---
+// Newsletter sign-up: one e-mail field and a button. `url` is the backend.
+import ArrowIcon from '../ArrowIcon.astro'
+import Button from '../Button.astro'
+import Input from '../Input.astro'
+
+export interface NewsletterMessages { email: string; formSending: string; formOk: string; formInvalid: string; formRate: string; formError: string; formVerify: string; formUnavailable: string; formConsent: string; formNoscript: string }
+interface Props { url?: string; button: string; locale: string; messages: NewsletterMessages; privacy: { href: string; label: string }; siteKey?: string }
+const { url, button, locale, messages, privacy, siteKey = '' } = Astro.props
+const action = url?.trim()
+---
+
+<form class="news-form" action={action || undefined} method="post" novalidate data-form
+  data-sending={messages.formSending} data-ok={messages.formOk} data-invalid={messages.formInvalid} data-rate={messages.formRate} data-error={messages.formError} data-verify={messages.formVerify}>
+  <input type="hidden" name="locale" value={locale} />
+  <div class="hidden" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label></div>
+  <div class="news-row">
+    <Input name="email" type="email" autocomplete="email" placeholder={messages.email} aria-label={messages.email} required />
+    <Button type="submit" disabled={!action}>{button}<ArrowIcon direction="right" class="size-3.5" /></Button>
+  </div>
+  {siteKey && action && <div class="cf-turnstile" data-sitekey={siteKey} data-theme="auto" data-size="flexible"></div>}
+  {siteKey && action && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
+  <p class="news-status" role="status" data-form-status>{action ? '' : messages.formUnavailable}</p>
+  <p class="news-consent">{messages.formConsent} <a href={privacy.href}>{privacy.label}</a></p>
+  <noscript><p class="news-status">{messages.formNoscript}</p></noscript>
+</form>
+
+<script>
+  import '../../scripts/forms.js'
+</script>

@@ -1,0 +1,64 @@
+---
+/** Tabs of the prompt page; each panel is the slot named after its tab. */
+interface Props { label: string; tabs: { id: string; label: string }[] }
+const { label, tabs } = Astro.props
+---
+
+<div data-prompt-tabs class="space-y-8">
+  <div role="tablist" aria-label={label} class="flex gap-6 overflow-x-auto border-b border-border">
+    {tabs.map((tab, i) => (
+      <button
+        type="button"
+        role="tab"
+        id={`tab-${tab.id}`}
+        data-tab={tab.id}
+        aria-controls={`panel-${tab.id}`}
+        aria-selected={i === 0 ? 'true' : 'false'}
+        tabindex={i === 0 ? 0 : -1}
+        class="flex shrink-0 cursor-pointer items-center border-b-2 border-transparent py-3 text-sm font-medium text-fg-muted transition-colors hover:text-fg aria-selected:border-accent aria-selected:text-fg"
+      >
+        <span>{tab.label}</span>
+      </button>
+    ))}
+  </div>
+
+  {tabs.map((tab, i) => (
+    <div role="tabpanel" id={`panel-${tab.id}`} aria-labelledby={`tab-${tab.id}`} hidden={i !== 0}>
+      <slot name={tab.id} />
+    </div>
+  ))}
+</div>
+
+<script is:inline>
+  (() => {
+    const root = document.querySelector('[data-prompt-tabs]')
+    if (!root) return
+    const tabs = Array.from(root.querySelectorAll('[role="tab"]'))
+
+    function select(tab, updateHash) {
+      for (const t of tabs) {
+        const active = t === tab
+        t.setAttribute('aria-selected', String(active))
+        t.tabIndex = active ? 0 : -1
+        document.getElementById(t.getAttribute('aria-controls')).hidden = !active
+      }
+      if (updateHash) history.replaceState(null, '', `#${tab.dataset.tab}`)
+    }
+
+    const fromHash = () => tabs.find((t) => `#${t.dataset.tab}` === location.hash)
+
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => select(tab, true))
+      tab.addEventListener('keydown', (e) => {
+        const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
+        if (!step) return
+        const next = tabs[(i + step + tabs.length) % tabs.length]
+        next.focus()
+        select(next, true)
+      })
+    })
+
+    window.addEventListener('hashchange', () => fromHash() && select(fromHash(), false))
+    if (fromHash()) select(fromHash(), false)
+  })()
+</script>

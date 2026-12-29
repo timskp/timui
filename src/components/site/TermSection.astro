@@ -1,0 +1,11 @@
+---
+/** The text of a term, with related terms at the side. */
+import RelatedLayout from './RelatedLayout.astro'
+interface Props { heading: string; related: any[] }
+const { heading, related } = Astro.props
+---
+<section class="sec ruled">
+  <div class="wrap">
+    <RelatedLayout heading={heading} related={related}><slot /></RelatedLayout>
+  </div>
+</section>

@@ -1,0 +1,16 @@
+---
+/** What it is: the title on the left, the text on the right and the projects as cells below. */
+import Badge from '../Badge.astro'
+import Card from '../Card.astro'
+import WordTitle from './WordTitle.astro'
+import '../../styles/grid.css'
+
+interface Props { title: string; text: string; projects: { name: string; title: string; live: boolean; logo?: ImageMetadata }[]; projectsHref: string; live: string; soon: string }
+const { title, text, projects, projectsHref, live, soon } = Astro.props
+---
+<section class="sec band" id="about">
+  <div class="wrap about">
+    <WordTitle class="display about-title" text={title} />
+    <div class="about-text"><div class="about-copy">{text.split('\n\n').map((p) => <p class="p">{p}</p>)}</div><ul class="about-projects">{projects.map((p) => <li><Card href={projectsHref} class="about-project">{p.logo && <img src={p.logo.src} alt={p.name} width={p.logo.width} height={p.logo.height} class="lockup" />}<span class="small">{p.title}</span><Badge variant={p.live ? 'soft' : 'outline'}>{p.live ? live : soon}</Badge></Card></li>)}</ul></div>
+  </div>
+</section>

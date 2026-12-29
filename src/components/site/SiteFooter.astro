@@ -1,0 +1,11 @@
+---
+/** Footer of the timskp sites: link columns, legal row with the cookie preferences and the brand. */
+import Footer from '../Footer.astro'
+import TimskpLogo from './TimskpLogo.astro'
+interface Props { columns: any[]; tagline: string; copyright: string; legal: { label: string; href: string }[]; homeHref: string; cookieLabel: string }
+const { columns, tagline, copyright, legal, homeHref, cookieLabel } = Astro.props
+---
+<Footer columns={columns} tagline={tagline} copyright={copyright} legal={legal} mark>
+  <a slot="brand" href={homeHref} class="foot-logo" aria-label="timskp"><TimskpLogo /></a>
+  <button slot="legal" type="button" data-open-cookie-prefs class="cursor-pointer border-0 bg-transparent p-0 hover:text-accent">{cookieLabel}</button>
+</Footer>

@@ -1,0 +1,22 @@
+/* Scroll scenes: the hero stays while the page rises over it; the projects take the screen one at a
+   time. Only with html.flow (wide, tall enough, motion allowed); otherwise the plain layout stays. */
+.house[aria-label='atrium'] path { stroke: currentColor; stroke-width: 16; }
+
+html.flow main > .sec.hero { position: sticky; top: 0; z-index: 0; }
+/* Sections only: the side panel's dialog is a sibling too and must stay fixed and see-through. */
+html.flow main > .sec.hero ~ :not(dialog, script) { position: relative; z-index: 1; }
+html.flow main > .sec.hero ~ :not(.band, dialog, script) { background-color: var(--color-bg); }
+html.flow .hero-art { overflow: hidden; }
+
+html.flow #projects { padding-inline: 0; padding-bottom: 0; }
+html.flow #projects .head { padding-inline: var(--m); }
+html.flow .stage-track { height: calc(var(--n) * 100svh); }
+html.flow .stage-track .stack { position: sticky; top: 0; display: block; height: 100svh; overflow: hidden; }
+html.flow .stack .project { position: absolute; inset: 0; min-height: 0; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); border: 0; }
+html.flow .stack .project::before, html.flow .stack .project::after { display: none; }
+html.flow .stack .project-art { overflow: hidden; }
+html.flow .stack .project-copy { justify-content: center; padding: clamp(2rem, 4vw, 4rem); }
+html.flow .stack .project-copy > a, html.flow .stack .project-copy > button { margin-top: 0; }
+
+/* The hero line fades by opacity of the theme colour, so it never passes through a stronger shade. */
+html.flow .hero-frame { border-color: color-mix(in srgb, var(--color-border) calc(var(--hero-line, 100) * 1%), transparent); }

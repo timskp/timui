@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.18.0
+- Every interface component of the sites now lives here: `components/site/` (timskp.com) and `components/library/` (timlib), with their scripts, styles (`styles/library.css` and the site styles) and shared helpers (`lib/card`, `lib/logo`, `lib/order`). Texts and data come in as props.
+
+## 0.17.0
+- Reverted before use. Do not pin this tag.
+
 ## 0.16.0
 - No cross-document view transitions: while one ran, its layer received the clicks, so a link clicked right after a page opened did nothing. A site that wants a fade animates its own content with plain CSS.
 

@@ -1,0 +1,21 @@
+---
+/** The library's language selector: a globe button and the languages, the current one checked. */
+import Icon from '../Icon.astro'
+import IconButton from '../IconButton.astro'
+
+export interface Language { code: string; label: string; href: string; current?: boolean }
+interface Props { label: string; languages: Language[] }
+const { label, languages } = Astro.props
+---
+
+<div class="relative" data-lang data-open="false">
+  <IconButton label={label} aria-haspopup="menu" aria-expanded="false" data-lang-open><Icon name="globe" class="size-4 shrink-0" /></IconButton>
+  <nav aria-label={label} class="tk-menu absolute top-full left-0 z-50 mt-1 min-w-[96px] border border-border-strong bg-surface py-1 shadow-2xl">
+    {languages.map((l) => (
+      <a href={l.href} hreflang={l.code} data-locale={l.code} class:list={['flex items-center justify-between gap-2 px-3 py-1.5 text-label font-medium hover:bg-surface-hover hover:text-fg', l.current ? 'bg-primary-soft text-accent-mint' : 'text-fg-muted']}>
+        <span>{l.label}</span>
+        {l.current && <Icon name="check" class="size-3 shrink-0 text-accent" />}
+      </a>
+    ))}
+  </nav>
+</div>

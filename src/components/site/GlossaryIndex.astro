@@ -1,0 +1,14 @@
+---
+/** All the terms by letter, with search. */
+import LetterIndex from './LetterIndex.astro'
+import Finder from './Finder.astro'
+interface Props { items: any[]; locale: string; letters: string; search: string; none: string }
+const { items, locale, letters, search, none } = Astro.props
+---
+<section class="sec ruled">
+  <div class="wrap">
+    <LetterIndex id="glossary-terms" locale={locale} label={letters} items={items}>
+      <Finder slot="search" list="glossary-terms" label={search} none={none} />
+    </LetterIndex>
+  </div>
+</section>

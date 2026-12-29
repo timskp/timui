@@ -1,0 +1,8 @@
+---
+/** Small "affiliate link" mark shown next to an outbound partner link. */
+interface Props { href: string; label: string; class?: string }
+const { href, label, class: className } = Astro.props
+---
+<a href={href} class:list={['text-2xs text-fg-muted underline hover:text-accent', className]}>
+  {label}
+</a>

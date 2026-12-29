@@ -1,0 +1,18 @@
+---
+/** The standard timskp logo (logo.svg), with classes on its parts so the preloader can animate them. */
+import source from '../../assets/site/timskp-logo.svg?raw'
+
+interface Props { variant?: 'full horizontal' | 'symbol'; class?: string }
+const { variant = 'full horizontal', class: className } = Astro.props
+
+const inner = source
+  .slice(source.indexOf('>') + 1, source.lastIndexOf('</svg>'))
+  .replace(/<path d="M(?=81\.|96\.)/g, '<path class="lg-word" d="M')
+  .replace('<path id="Union_2"', '<path class="lg-word"')
+  .replace(/<path d="M/g, '<path class="lg-ray" d="M')
+  .replace(/ id="[^"]*"/g, '')
+// The symbol is the same drawing framed before the name, which starts at x 70.
+const width = variant === 'symbol' ? 66.5 : 203
+---
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox={`0 0 ${width} 40`} width={width} height="40" fill="none" class={className} aria-hidden="true" set:html={inner} />

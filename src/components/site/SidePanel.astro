@@ -1,0 +1,135 @@
+---
+// One side panel for the whole page: every entry is in the HTML; [data-side-open="name"] shows one.
+import { Image } from 'astro:assets'
+import ArrowIcon from '../ArrowIcon.astro'
+import Button from '../Button.astro'
+import IconButton from '../IconButton.astro'
+import Icon from '../Icon.astro'
+import FaqSection from './FaqSection.astro'
+
+interface Props { entries: any[]; closeLabel: string; faqTitle: string }
+const { entries, closeLabel, faqTitle } = Astro.props
+---
+
+<dialog class="side" data-side data-lenis-prevent>
+  <div class="side-panel" tabindex="-1" autofocus>
+    <div class="side-bar">
+      <IconButton label={closeLabel} data-side-close><Icon name="x" class="size-4" /></IconButton>
+    </div>
+    {entries.map((s) => (
+      <article class="side-entry" data-side-entry={s.name} aria-labelledby={`side-${s.name}`} hidden>
+        <div class="side-scroll">
+          {s.image && <Image src={s.image} alt={s.imageAlt} widths={[640, 960, 1280]} sizes="(min-width: 40rem) 32rem, 100vw" quality={82} class:list={['side-art', s.imageLight && 'on-dark', s.image.height > s.image.width && 'tall']} />}
+          {s.imageLight && <Image src={s.imageLight} alt="" widths={[640, 960, 1280]} sizes="(min-width: 40rem) 32rem, 100vw" quality={82} class="side-art on-light" />}
+          {s.brand?.logo && <img src={s.brand.logo.src} alt={s.brand.name} width={s.brand.logo.width} height={s.brand.logo.height} class="lockup" />}
+          <h2 class="h2" id={`side-${s.name}`}>{s.title}</h2>
+          <p class="p">{s.text}</p>
+          <FaqSection items={s.faq} title={faqTitle} idPrefix={`side-${s.name}-faq`} emitSchema={false} class="side-faq" />
+        </div>
+        <div class="side-actions">
+          <Button href={s.button.href} size="lg" caps>{s.button.label}<ArrowIcon direction="right" /></Button>
+        </div>
+      </article>
+    ))}
+  </div>
+</dialog>
+
+<style is:global>
+  /* clip, not hidden: a hidden box can still be scrolled by focus, which threw the panel off while it slid in. */
+  html:has(.side[open]) { scrollbar-gutter: auto; }
+  .side { position: fixed; inset: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; color: var(--color-fg-body); overflow: clip; }
+  .side::backdrop { background: var(--color-scrim); opacity: 0; transition: opacity .35s ease; }
+  .side[data-shown]::backdrop { opacity: 1; }
+  .side-panel { position: absolute; inset: 0 0 0 auto; display: flex; flex-direction: column; width: min(34rem, calc(100% - .75rem)); border-left: 1px solid var(--color-border-strong); background: var(--color-card); outline: none; transform: translateX(100%); transition: transform .35s var(--ease); }
+  .side[data-shown] .side-panel { transform: none; }
+  .side-bar { display: flex; flex: none; justify-content: flex-end; padding: .75rem 1.5rem; border-bottom: 1px solid var(--color-border); }
+  .side-bar button { width: 2.5rem !important; height: 2.5rem !important; min-width: 0 !important; padding: 0 !important; }
+  .side-entry { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+  .side-entry[hidden] { display: none; }
+  .side-scroll { display: flex; flex: 1; min-height: 0; flex-direction: column; align-items: flex-start; gap: 1.25rem; overflow-y: auto; overscroll-behavior: contain; padding: 1.5rem; scrollbar-width: thin; scrollbar-color: var(--color-border-strong) transparent; }
+  .side-scroll > * { flex: none; }
+  /* The picture runs edge to edge; everything else shares the 1.5rem of a timui panel. */
+  .side-art { align-self: stretch; margin: -1.5rem -1.5rem 0; width: calc(100% + 3rem); max-width: none; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: center top; border-bottom: 1px solid var(--color-border); }
+  .side-art.tall { aspect-ratio: 1; object-position: center 30%; }
+  .side-faq { width: 100%; }
+  .side-actions { display: flex; flex: none; padding: 1rem 1.5rem; border-top: 1px solid var(--color-border); }
+  .side-actions > * { flex: 1; justify-content: center; }
+
+  /* Triggers on the page */
+  .row-open { display: flex; width: 100%; align-items: center; gap: .75rem; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; }
+  .row-open > :last-child:not(:first-child) { margin-left: auto; }
+  button.row-open, .cell-open, .card-open, .art-open { cursor: pointer; }
+  button.row-open:hover { color: var(--color-accent); }
+  .card-open { display: inline; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; }
+  .cell:has(.cell-open) { padding: 0; }
+  .cell-open { display: flex; width: 100%; flex: 1; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: 1.25rem; border: 0; background: none; font: inherit; color: inherit; text-align: left; }
+  .cell-open:focus-visible { outline-offset: -2px; }
+  .art-open { display: block; position: absolute; inset: 0; padding: 0; border: 0; background: none; }
+  .project-art { position: relative; }
+</style>
+
+<script>
+  import { onPage } from '../../scripts/page.js'
+  onPage(() => {
+    // An open panel is an entry in history, so the browser's back closes it.
+    const side = document.querySelector<HTMLDialogElement>('[data-side]')
+    if (side) {
+      const page = new AbortController()
+      const { signal } = page
+      let leaving = false
+      const entries = new Map([...side.querySelectorAll<HTMLElement>('[data-side-entry]')].map((e) => [e.dataset.sideEntry!, e]))
+      const current = (): string => history.state?.tkPanel ?? ''
+      let opener: HTMLElement | null = null
+      let closing = 0
+      // The page stays put behind the panel and keeps its scrollbar, so nothing shifts sideways.
+      const lock = (on: boolean) => dispatchEvent(new CustomEvent('tk:lock', { detail: on }))
+
+      const render = () => {
+        const entry = entries.get(current())
+        if (!entry) {
+          if (!side.open) return
+          side.removeAttribute('data-shown')
+          clearTimeout(closing)
+          closing = window.setTimeout(() => { side.close(); lock(false); opener?.focus({ preventScroll: true }) }, 350)
+          return
+        }
+        clearTimeout(closing)
+        entries.forEach((e) => (e.hidden = e !== entry))
+        side.setAttribute('aria-labelledby', `side-${current()}`)
+        if (!side.open) { side.showModal(); lock(true) }
+        entry.querySelector('.side-scroll')!.scrollTop = 0
+        side.getBoundingClientRect()
+        side.setAttribute('data-shown', '')
+      }
+      const close = () => { if (current()) history.back() }
+
+      document.addEventListener('click', (e) => {
+        const target = e.target as HTMLElement
+        const trigger = target.closest<HTMLElement>('[data-side-open]')
+        const name = trigger?.dataset.sideOpen
+        if (name && entries.has(name)) {
+          // After a mouse click nothing gets focus back, so no ring is left on the page.
+          if (e.detail > 0) { (document.activeElement as HTMLElement | null)?.blur(); opener = null }
+          else opener = document.activeElement as HTMLElement
+          history.pushState({ ...history.state, tkPanel: name }, '')
+          render()
+        } else if (target === side || target.closest('[data-side-close]')) close()
+      }, { signal })
+      side.addEventListener('cancel', (e) => { e.preventDefault(); close() })
+      // Browsers may close a dialog on a second Escape without asking.
+      side.addEventListener('close', () => { if (!side.open && !leaving) close() })
+      // Opening and closing the panel stays on this page, so the router must not turn it into a page change.
+      const here = location.pathname + location.search
+      const own = window as { tkPopstate?: (e: Event) => void }
+      own.tkPopstate = (e) => {
+        if (location.pathname + location.search !== here || !(side.open || current())) return
+        e.stopImmediatePropagation()
+        render()
+      }
+      signal.addEventListener('abort', () => { own.tkPopstate = undefined })
+      addEventListener('tk:leave', () => { if (side.open) { leaving = true; side.close(); lock(false) } }, { signal })
+      render()
+      return () => page.abort()
+    }
+  })
+</script>

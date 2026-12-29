@@ -1,0 +1,46 @@
+---
+/**
+ * Search field and optional filters. Mark each result with data-find="words to search" and data-tags="a b";
+ * wrap groups in data-find-group so empty ones disappear. All inside the element with id `list`.
+ */
+import SearchInput from '../SearchInput.astro'
+import FilterTabs from './FilterTabs.astro'
+import '../../styles/pages.css'
+
+interface Props { list: string; label: string; none: string; clear?: string; tags?: { value: string; label: string }[]; all?: string }
+const { list, label, none, clear, tags = [], all = '' } = Astro.props
+---
+<div class="finder" data-finder={list}>
+  <SearchInput id={`${list}-search`} label={label} placeholder={label} clearLabel={clear} spellcheck="false" />
+  {tags.length > 0 && <FilterTabs items={[{ value: '', label: all }, ...tags]} />}
+</div>
+<p class="finder-none" role="status" data-finder-none={list} hidden>{none}</p>
+
+<script>
+  import { onPage } from '../../scripts/page.js'
+  onPage(() => document.querySelectorAll<HTMLElement>('[data-finder]').forEach((finder) => {
+    const list = document.getElementById(finder.dataset.finder!)
+    if (!list) return
+    const plain = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+    const input = finder.querySelector<HTMLInputElement>('input')!
+    const none = document.querySelector<HTMLElement>(`[data-finder-none="${list.id}"]`)!
+    let tag = ''
+    const run = () => {
+      const words = plain(input.value).split(/\s+/).filter(Boolean)
+      let shown = 0
+      list.querySelectorAll<HTMLElement>('[data-find]').forEach((item) => {
+        const hit = words.every((w) => plain(item.dataset.find!).includes(w)) && (!tag || (item.dataset.tags ?? '').split(' ').includes(tag))
+        item.hidden = !hit
+        if (hit) shown++
+      })
+      list.querySelectorAll<HTMLElement>('[data-find-group]').forEach((group) => (group.hidden = !group.querySelector('[data-find]:not([hidden])')))
+      none.hidden = shown > 0
+    }
+    input.addEventListener('input', run)
+    finder.querySelectorAll<HTMLButtonElement>('[data-tag]').forEach((button) => button.addEventListener('click', () => {
+      tag = button.dataset.tag!
+      finder.querySelectorAll('[data-tag]').forEach((b) => b.setAttribute('aria-pressed', String(b === button)))
+      run()
+    }))
+  }))
+</script>

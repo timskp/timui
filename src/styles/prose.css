@@ -1,0 +1,24 @@
+/* Long-form legal copy rendered from Markdown */
+@layer components {
+  .prose {
+    @apply max-w-2xl text-base leading-relaxed text-fg-body;
+  }
+  .prose h2 {
+    @apply mt-10 mb-3 text-lg text-fg;
+  }
+  .prose p,
+  .prose ul,
+  .prose ol {
+    @apply mb-4;
+  }
+  .prose ul {
+    @apply list-disc pl-5;
+  }
+  .prose ol {
+    @apply list-decimal pl-5;
+  }
+  .prose a {
+    @apply text-accent underline underline-offset-4;
+  }
+}
+

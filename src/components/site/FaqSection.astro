@@ -1,0 +1,115 @@
+---
+import Icon from '../Icon.astro'
+
+export interface FaqItem {
+  question: string
+  answer: string
+}
+
+interface Props {
+  items: FaqItem[]
+  title?: string
+  class?: string
+  idPrefix?: string
+  emitSchema?: boolean
+}
+
+const {
+  items,
+  title,
+  class: className = 'mt-12',
+  idPrefix = 'faq',
+  emitSchema = true,
+} = Astro.props
+const validItems = items.filter((i) => i.question.trim() && i.answer.trim())
+const heading = title ?? 'FAQ'
+
+const faqJsonLd =
+  emitSchema && validItems.length > 0
+    ? JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: validItems.map((item) => ({
+          '@type': 'Question',
+          name: item.question,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: item.answer,
+          },
+        })),
+      }).replace(/</g, '\\u003c')
+    : null
+---
+
+{validItems.length > 0 && (
+  <section
+    class={`${className} border-t border-border pt-8`}
+    aria-labelledby={`${idPrefix}-heading`}
+    data-faq-accordion
+  >
+    <h2
+      id={`${idPrefix}-heading`}
+      class="mb-5 scroll-mt-28 text-xs font-semibold uppercase tracking-widest text-fg-muted"
+    >
+      {heading}
+    </h2>
+
+    <div class="divide-y divide-border/70 border-y border-border/70">
+      {validItems.map((item, idx) => {
+        const panelId = `${idPrefix}-panel-${idx}`
+        return (
+          <div class="group" data-faq-item>
+            <button
+              type="button"
+              class="faq-trigger flex w-full cursor-pointer items-center justify-between gap-6 py-5 text-left text-md font-medium leading-snug text-fg transition-colors hover:text-accent"
+              aria-expanded="false"
+              aria-controls={panelId}
+              data-faq-trigger
+            >
+              <span>{item.question}</span>
+              <span class="relative flex size-5 shrink-0 items-center justify-center text-fg-muted transition-colors group-hover:text-accent">
+                <Icon name="plus" class="faq-icon-plus absolute size-4" />
+                <Icon name="minus" class="faq-icon-minus absolute size-4" />
+              </span>
+            </button>
+            <div id={panelId} class="faq-panel" data-faq-panel data-open="false" aria-hidden="true">
+              <div class="faq-panel-inner">
+                <p class="max-w-3xl pb-5 text-sm leading-relaxed text-fg-body">
+                  {item.answer}
+                </p>
+              </div>
+            </div>
+          </div>
+        )
+      })}
+    </div>
+
+    {faqJsonLd && <script type="application/ld+json" set:html={faqJsonLd} />}
+  </section>
+)}
+
+<script is:inline>
+  if (!window.__faqBound) {
+    window.__faqBound = true
+    document.addEventListener('click', (e) => {
+      const trigger = e.target.closest?.('[data-faq-trigger]')
+      if (!trigger) return
+      const item = trigger.closest('[data-faq-item]')
+      if (!item?.querySelector('[data-faq-panel]')) return
+      const setOpen = (el, open) => {
+        const panel = el.querySelector('[data-faq-panel]')
+        el.querySelector('[data-faq-trigger]')?.setAttribute('aria-expanded', String(open))
+        panel?.setAttribute('data-open', String(open))
+        panel?.setAttribute('aria-hidden', String(!open))
+      }
+      const nextOpen = trigger.getAttribute('aria-expanded') !== 'true'
+      // One open item per FAQ block: opening one closes the others.
+      if (nextOpen) {
+        trigger.closest('[data-faq-accordion]')?.querySelectorAll('[data-faq-item]').forEach((other) => {
+          if (other !== item) setOpen(other, false)
+        })
+      }
+      setOpen(item, nextOpen)
+    })
+  }
+</script>

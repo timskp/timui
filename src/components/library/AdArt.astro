@@ -1,0 +1,19 @@
+---
+/** The picture behind a listing ad, filling whatever box it is put in. */
+interface Props { image: { src: string; srcset?: string; width?: number; height?: number }; sizes: string }
+const { image, sizes } = Astro.props
+---
+
+<img
+  {...image}
+  sizes={sizes}
+  alt=""
+  loading="lazy"
+  decoding="async"
+  class="absolute inset-0 h-full w-full object-cover transition-[filter] duration-500 group-hover:brightness-125"
+/>
+<span
+  aria-hidden="true"
+  class="absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+  style="background-image: radial-gradient(circle at 78% 22%, var(--color-hero-glow-1), transparent 62%)"
+></span>

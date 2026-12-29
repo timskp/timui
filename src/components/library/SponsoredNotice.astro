@@ -1,0 +1,14 @@
+---
+/** The disclosure on the page of a sponsored item. */
+import ArrowIcon from '../ArrowIcon.astro'
+interface Props { text: string; href: string; label: string }
+const { text, href, label } = Astro.props
+---
+
+<div class="mt-5 border border-input bg-card px-4 py-3 text-xs text-fg-muted">
+  {text}
+  <a href={href} class="ml-2 inline-flex items-center gap-1 text-accent underline">
+    <span>{label}</span>
+    <ArrowIcon direction="right" class="size-3" />
+  </a>
+</div>

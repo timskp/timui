@@ -1,0 +1,15 @@
+---
+// Inline SVG, so the icons take the text color of the current theme.
+interface Props {
+  svg: string
+  label: string
+  /** Show only the first 8 columns and 2 rows of the 12 × 4 sheet. */
+  compact?: boolean
+  class?: string
+}
+
+const { svg, label, compact = false, class: className } = Astro.props
+const markup = compact ? svg.replace('viewBox="0 0 576 192"', 'viewBox="0 0 384 96"') : svg
+---
+
+<div role="img" aria-label={label} class:list={['[&>svg]:block [&>svg]:h-auto [&>svg]:w-full', className]} set:html={markup} />

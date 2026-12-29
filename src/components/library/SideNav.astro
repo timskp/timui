@@ -1,0 +1,141 @@
+---
+/** Fixed left navigation with the rotating ad card under it. */
+import Icon from '../Icon.astro'
+import ArrowIcon from '../ArrowIcon.astro'
+import ToolLogo from './ToolLogo.astro'
+interface Props {
+  label: string
+  activeNav: string
+  items: { id: string; label: string; href: string; icon: any }[]
+  ads: any[]
+  /** Shown when there is no ad. */
+  ecosystem: { label: string; links: { name: string; url: string }[] }
+}
+const { label, activeNav, items, ads, ecosystem } = Astro.props
+---
+    <!-- Fixed Left Sidebar -->
+    <aside
+      aria-label={label}
+      class="fixed top-14 bottom-0 left-0 z-30 hidden w-60 flex-col justify-between border-r border-border bg-bg lg:flex"
+    >
+      <nav class="flex flex-1 flex-col gap-1.5 overflow-y-auto px-[calc(var(--gutter)-0.75rem)] py-4">
+        {items.map((item) => {
+          const active = activeNav === item.id
+          const itemClasses = `flex h-10 items-center gap-3 px-3 text-small transition-colors ${
+            active
+                ? 'bg-secondary font-medium text-fg'
+                : 'text-fg-muted hover:bg-muted hover:text-fg'
+          }`
+          return (
+            <a
+              href={item.href}
+              class={itemClasses}
+            >
+              <Icon name={item.icon} class="size-4 shrink-0" />
+              <span class="min-w-0 flex-1 truncate">{item.label}</span>
+            </a>
+          )
+        })}
+      </nav>
+
+      <!-- Sidebar Card Ad Slot (rotates automatically with smooth crossfade, fallback to ecosystem fronts) -->
+      <div class="border-t border-border p-4 text-xs text-fg-muted">
+        {ads.length > 0 ? (
+          <div data-sidebar-ad-rotator class="grid overflow-hidden p-[1px]">
+            {ads.map((ad, idx) => (
+              <a
+                {...ad.link}
+                data-sidebar-ad-slide={idx}
+                data-state={idx === 0 ? 'active' : 'enter'}
+                aria-hidden={idx === 0 ? 'false' : 'true'}
+                tabindex={idx === 0 ? 0 : -1}
+                class="frame sidebar-ad-slide col-start-1 row-start-1 flex min-w-0 flex-col justify-between border border-border bg-card p-3.5 hover:border-accent"
+              >
+                <div>
+                  <span class="block text-3xs uppercase leading-none tracking-widest text-fg-muted/80">
+                    {ad.eyebrow}
+                  </span>
+                  <div class="mt-2.5 flex items-center gap-2.5">
+                    {ad.showLogo && <ToolLogo name={ad.name} src={ad.logoSrc} size="sm" />}
+                    <p class="line-clamp-2 min-w-0 font-display text-xs font-semibold leading-tight text-fg">
+                      {ad.title}
+                    </p>
+                  </div>
+                  <p class="mt-2.5 leading-snug text-fg-muted">
+                    {ad.description}
+                  </p>
+                </div>
+                <span class="mt-3 inline-flex w-full items-center justify-center gap-1 whitespace-nowrap border border-input bg-bg px-2 py-1.5 text-2xs font-medium text-fg transition-colors hover:border-accent hover:text-accent">
+                  <span>{ad.ctaLabel}</span>
+                  <ArrowIcon direction={ad.house ? 'right' : 'up-right'} class="size-3 shrink-0" />
+                </span>
+              </a>
+            ))}
+          </div>
+        ) : (
+          <>
+            <p class="px-2.5 text-2xs uppercase tracking-wider text-accent">{ecosystem.label}</p>
+            <div class="mt-1.5 flex flex-col gap-1 px-2.5">
+              {ecosystem.links.map((front) => (
+                  <a
+                    href={front.url}
+                    class="inline-flex items-center gap-1 hover:text-fg"
+                  >
+                    <span>{front.name}</span>
+                  </a>
+                ))}
+            </div>
+          </>
+        )}
+      </div>
+    </aside>
+
+<script is:inline>
+  ;(() => {
+      // Auto-rotate sidebar ad cards every 18 seconds (pauses on hover)
+      const rotator = document.querySelector('[data-sidebar-ad-rotator]')
+      if (rotator) {
+        const slides = Array.from(rotator.querySelectorAll('[data-sidebar-ad-slide]'))
+        if (slides.length > 1) {
+          let current = 0
+          let paused = false
+
+          const showSlide = (idx) => {
+            const prev = current
+            current = (idx + slides.length) % slides.length
+            if (prev === current) return
+
+            slides.forEach((el, i) => {
+              el.removeAttribute('data-flash')
+              if (i === prev) {
+                el.setAttribute('data-state', 'exit')
+                el.setAttribute('aria-hidden', 'true')
+                el.setAttribute('tabindex', '-1')
+              } else if (i === current) {
+                // Stage incoming card below with transition disabled, then animate in on next frame
+                el.setAttribute('data-state', 'enter')
+                void el.offsetWidth
+                requestAnimationFrame(() => {
+                  el.setAttribute('data-state', 'active')
+                  el.setAttribute('data-flash', 'true')
+                  el.setAttribute('aria-hidden', 'false')
+                  el.setAttribute('tabindex', '0')
+                })
+              } else {
+                el.setAttribute('data-state', 'enter')
+                el.setAttribute('aria-hidden', 'true')
+                el.setAttribute('tabindex', '-1')
+              }
+            })
+          }
+
+          rotator.addEventListener('mouseenter', () => { paused = matchMedia('(hover: hover)').matches })
+          rotator.addEventListener('mouseleave', () => { paused = false })
+
+          setInterval(() => {
+            if (!paused) showSlide(current + 1)
+          }, 18000)
+        }
+      }
+  })()
+</script>

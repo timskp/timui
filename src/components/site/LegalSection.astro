@@ -1,0 +1,14 @@
+---
+/** Legal text with its index at the side. */
+import PageToc from './PageToc.astro'
+interface Props { label: string; items: { id: string; text: string }[] }
+const { label, items } = Astro.props
+---
+<section class="sec ruled legal">
+  <div class="wrap">
+    <div class="legal-toc">
+      <PageToc label={label} items={items} />
+    </div>
+    <article class="prose legal-text"><slot /></article>
+  </div>
+</section>

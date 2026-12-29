@@ -1,0 +1,17 @@
+---
+/** The home's "inside" block: heading and the tiles that open the side panel. */
+import ContentCells from './ContentCells.astro'
+import Title from './WordTitle.astro'
+
+interface Props { title: string; text: string; items: { title: string; icon: string; sidebar?: string; mark?: ImageMetadata; markAlt?: string }[] }
+const { title, text, items } = Astro.props
+---
+<section class="sec" id="contents">
+  <div class="wrap">
+    <header class="head">
+      <Title text={title} />
+      <p class="p" data-reveal>{text}</p>
+    </header>
+    <ContentCells items={items} />
+  </div>
+</section>

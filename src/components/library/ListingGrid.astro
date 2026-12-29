@@ -1,0 +1,397 @@
+---
+// The one toolbar every collection listing uses: search, filters, sort and "load more".
+// Cards are slotted in and describe themselves with data-resource-card, data-title, data-added,
+// data-search, data-sponsored, data-sponsored-priority and one data-<filter key> per filter.
+import Select from '../Select.astro'
+import SearchInput from '../SearchInput.astro'
+import Icon from '../Icon.astro'
+
+interface Props {
+  filters?: ({ key: string; label: string; url?: boolean; options: { value: string; label: string }[] } | null)[]
+  /** Type tabs for mixed listings, matched against data-collection. */
+  tabs?: { id: string; label: string }[]
+  pageSize?: number
+  gridClass?: string
+  text: Record<'results' | 'collection' | 'all' | 'search' | 'clearSearch' | 'filters' | 'sort' | 'newest' | 'oldest' | 'title' | 'titleDesc' | 'clear' | 'close' | 'show' | 'emptyTitle' | 'emptyBody' | 'loadMore' | 'showing' | 'of', string>
+}
+
+const { filters = [], tabs, pageSize = 18, gridClass = 'grid gap-6 sm:grid-cols-2 xl:grid-cols-3', text } = Astro.props
+const filterId = `filter-grid-${Math.random().toString(36).slice(2, 8)}`
+
+// The ad is the first child, so it is there while the cards are still arriving.
+const waiting = `#${filterId}:not([data-ready])`
+const firstPaint = `${waiting}>[data-listing-ad]{order:1}${waiting}>:nth-child(n+7){order:2}${waiting}>:nth-child(n+${pageSize + 2}){display:none}`
+
+const sortOptions = [
+  { value: 'newest', label: text.newest },
+  { value: 'oldest', label: text.oldest },
+  { value: 'title', label: text.title },
+  { value: 'title-desc', label: text.titleDesc },
+]
+const activeFilters = filters.filter((f) => f !== null)
+const groups = [
+  ...activeFilters.map((f) => ({ key: f.key, label: f.label, options: [{ value: '', label: text.all }, ...f.options] })),
+  { key: 'sort', label: text.sort, options: sortOptions },
+]
+---
+
+<section data-filter-root={filterId} data-page-size={pageSize} class="space-y-8">
+  <h2 class="sr-only">{text.results}</h2>
+  {tabs && (
+    <div role="group" aria-label={text.collection} class="flex gap-6 overflow-x-auto border-b border-border">
+      <input type="hidden" data-filter-collection value="" />
+      {[{ id: '', label: text.all }, ...tabs].map((type) => (
+        <button
+          type="button"
+          data-type-tab={type.id}
+          aria-pressed={type.id === '' ? 'true' : 'false'}
+          class="shrink-0 cursor-pointer border-b-2 border-transparent py-3 text-sm font-medium text-fg-muted transition-colors hover:text-fg aria-pressed:border-accent aria-pressed:text-fg"
+        >
+          {type.label}
+        </button>
+      ))}
+    </div>
+  )}
+
+  <!-- Open inline filter & sort toolbar (no outer card) -->
+  <div class="flex gap-2 border-b border-border pb-5 lg:flex-col lg:gap-3 xl:flex-row xl:items-center xl:gap-4">
+    <SearchInput class="min-w-0 flex-1 xl:max-w-md" label={text.search} placeholder={text.search} spellcheck="false" data-filter-search clearLabel={text.clearSearch} />
+
+    <!-- Phones: one button of fixed size; every choice lives in the panel, so the page never shifts. -->
+    <button
+      type="button"
+      data-filter-open
+      aria-haspopup="dialog"
+      class="relative flex h-10 shrink-0 cursor-pointer items-center gap-2 border border-border-strong bg-bg px-3 text-xs text-fg transition-[color,border-color,transform] active:scale-95 lg:hidden"
+    >
+      <Icon name="sliders" class="size-4 text-accent" />
+      <span>{text.filters}</span>
+      <span data-filter-dot class="absolute -right-1 -top-1 hidden size-2.5 bg-accent"></span>
+    </button>
+
+    <div class="hidden flex-wrap items-center gap-2 lg:flex xl:ml-auto">
+      {filters.filter((f) => f !== null).map((filter) => (
+        <Select
+          compact
+          inline
+          name={filter.key}
+          ariaLabel={filter.label}
+          inputAttrs={{ "data-filter": filter.key, ...(filter.url && { "data-filter-url": "" }) }}
+          options={[{ value: '', label: `${filter.label}: ${text.all}` }, ...filter.options]}
+        />
+      ))}
+
+      <Select
+        compact
+        inline
+        name="sort"
+        ariaLabel={text.sort}
+        inputAttrs={{ "data-filter-sort": "" }}
+        value="newest"
+        options={sortOptions}
+      />
+
+      <button
+        type="button"
+        data-filter-reset
+        class="hidden h-9 border border-border px-3 text-xs text-fg-muted transition-colors hover:border-accent hover:text-accent"
+      >
+        {text.clear}
+      </button>
+    </div>
+  </div>
+
+  <!-- Phones: the same floating panel as the search, above the bottom bar. -->
+  <div
+    data-filter-sheet
+    data-open="false"
+    aria-hidden="true"
+    inert
+    role="dialog"
+    aria-modal="true"
+    aria-label={text.filters}
+    class="search-modal-backdrop fixed inset-0 z-50 !m-0 flex items-end justify-center bg-scrim p-3 pt-16 backdrop-blur-[2px] max-lg:bottom-(--tab-bar-space) lg:!hidden"
+  >
+    <div class="search-modal-dialog tick-card tick-card-accent flex max-h-full w-full max-w-2xl flex-col border border-border-strong bg-surface shadow-2xl">
+      <div class="flex items-center justify-between gap-3 border-b border-border p-3">
+        <p class="text-sm font-semibold text-fg">{text.filters}</p>
+        <button type="button" data-filter-close aria-label={text.close} class="flex size-9 cursor-pointer items-center justify-center border border-border bg-muted text-fg-muted">
+          <Icon name="x" class="size-4" />
+        </button>
+      </div>
+      <div class="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain p-3">
+        {groups.map((group) => (
+          <fieldset>
+            <legend class="mb-2 font-mono text-2xs uppercase tracking-widest text-fg-muted">{group.label}</legend>
+            <div class="flex flex-wrap gap-2">
+              {group.options.map((option) => (
+                <button
+                  type="button"
+                  data-chip={group.key}
+                  data-value={option.value}
+                  aria-pressed="false"
+                  class="min-h-9 cursor-pointer border border-border bg-bg px-3 text-xs text-fg-muted transition-[color,background-color,border-color,transform] active:scale-95 aria-pressed:border-accent aria-pressed:bg-primary-soft aria-pressed:text-accent-mint"
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+        ))}
+      </div>
+      <div class="flex gap-2 border-t border-border p-3">
+        <button type="button" data-filter-clear class="h-10 flex-1 cursor-pointer border border-border bg-bg text-xs text-fg-muted transition-transform active:scale-95">
+          {text.clear}
+        </button>
+        <button type="button" data-filter-close class="h-10 flex-1 cursor-pointer border border-primary bg-primary text-xs font-medium text-primary-fg transition-transform active:scale-95">
+          {text.show} (<span data-filter-count>0</span>)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Results Grid. Until the script below takes over, CSS already shows what it will show (first
+       page, ad after the fifth card), so nothing moves when it does. -->
+  <style is:inline set:html={firstPaint}></style>
+  <div data-filter-grid id={filterId} class:list={[gridClass, '*:min-w-0']}>
+    <slot name="ad" />
+    <slot />
+  </div>
+
+  <!-- Pagination / Load More Bar -->
+  <div
+    data-filter-pagination
+    class="hidden flex-col items-center gap-4 border-t border-border pt-8"
+  >
+    <p class="text-label text-fg-muted">
+      {text.showing} <span data-page-shown class="text-fg">0</span> {text.of} <span data-page-total class="text-fg">0</span>
+    </p>
+    <div class="h-px w-48 overflow-hidden bg-border">
+      <div data-page-progress class="h-full bg-accent transition-all duration-300" style="width: 0%"></div>
+    </div>
+    <button
+      type="button"
+      data-load-more
+      class="inline-flex h-10 cursor-pointer items-center gap-2 border border-input bg-card px-6 text-xs font-medium uppercase tracking-wider text-fg transition-colors hover:border-accent hover:text-accent"
+    >
+      <span>{text.loadMore}</span>
+      <Icon name="chevron-down" class="size-3.5" />
+    </button>
+  </div>
+
+  <!-- Empty State -->
+  <div
+    data-filter-empty
+    class="frame hidden border border-border bg-card px-6 py-12"
+  >
+    <p class="font-display text-lg text-fg">{text.emptyTitle}</p>
+    <p class="mt-1 text-xs text-fg-muted">{text.emptyBody}</p>
+  </div>
+</section>
+
+<script>
+  import { defaultOrder, paidFirst, type Orderable } from '../../lib/order'
+
+  document.querySelectorAll<HTMLElement>('[data-filter-root]').forEach((root) => {
+
+    const pageSize = Number(root.dataset.pageSize || 18)
+    let visibleLimit = pageSize
+
+    const searchInput = root.querySelector<HTMLInputElement>('[data-filter-search]')
+    const colSelect = root.querySelector<HTMLInputElement>('[data-filter-collection]')
+    const selects = Array.from(root.querySelectorAll<HTMLInputElement>('[data-filter]'))
+    const sortSelect = root.querySelector<HTMLInputElement>('[data-filter-sort]')
+    const resetBtn = root.querySelector('[data-filter-reset]')
+    const grid = root.querySelector<HTMLElement>('[data-filter-grid]')
+    const empty = root.querySelector<HTMLElement>('[data-filter-empty]')
+    const pagination = root.querySelector<HTMLElement>('[data-filter-pagination]')
+    const shownEl = root.querySelector<HTMLElement>('[data-page-shown]')
+    const totalEl = root.querySelector<HTMLElement>('[data-page-total]')
+    const progressEl = root.querySelector<HTMLElement>('[data-page-progress]')
+    const loadMoreBtn = root.querySelector('[data-load-more]')
+    const cards = Array.from(root.querySelectorAll<HTMLElement>('[data-resource-card]'))
+    const ad = root.querySelector<HTMLElement>('[data-listing-ad]')
+
+    const sheet = root.querySelector<HTMLElement>('[data-filter-sheet]')
+    const openBtn = root.querySelector<HTMLElement>('[data-filter-open]')
+    const chips = Array.from(root.querySelectorAll<HTMLElement>('[data-chip]'))
+    const dot = root.querySelector('[data-filter-dot]')
+    const countEl = root.querySelector('[data-filter-count]')
+    const field = (key: string) => (key === 'sort' ? sortSelect : selects.find((s) => s.dataset.filter === key))
+    const setSelect = (input: HTMLInputElement, value: string) =>
+      input.dispatchEvent(new CustomEvent('tk-select-set', { bubbles: true, detail: value }))
+
+    // Open state lives in history too, so the system "back" closes the panel.
+    const isOpen = () => sheet?.dataset.open === 'true'
+    function setOpen(open: boolean) {
+      if (!sheet) return
+      sheet.dataset.open = String(open)
+      sheet.setAttribute('aria-hidden', String(!open))
+      sheet.inert = !open
+      document.documentElement.style.overflow = open ? 'hidden' : ''
+      if (open) sheet.querySelector<HTMLElement>('[data-filter-close]')?.focus({ preventScroll: true })
+      else openBtn?.focus({ preventScroll: true })
+    }
+    function closeSheet() {
+      if (!isOpen()) return
+      setOpen(false)
+      if (history.state?.filters) history.back()
+    }
+    openBtn?.addEventListener('click', () => {
+      history.pushState({ filters: true }, '')
+      setOpen(true)
+    })
+    sheet?.addEventListener('click', (e) => {
+      const target = e.target as HTMLElement
+      if (target === sheet || target.closest('[data-filter-close]')) return closeSheet()
+      if (target.closest('[data-filter-clear]')) return clearFilters()
+      const chip = target.closest<HTMLElement>('[data-chip]')
+      const input = chip && field(chip.dataset.chip!)
+      if (!chip || !input) return
+      setSelect(input, chip.dataset.value!)
+      apply(true)
+    })
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeSheet()
+    })
+    window.addEventListener('popstate', () => {
+      if (isOpen()) setOpen(false)
+    })
+    // Turning a tablet to the wide layout leaves no panel behind.
+    matchMedia('(min-width: 64rem)').addEventListener('change', (e) => e.matches && closeSheet())
+
+    function apply(resetLimit = false) {
+      if (resetLimit) visibleLimit = pageSize
+
+      const q = (searchInput?.value || '').trim().toLowerCase()
+      const col = colSelect?.value || ''
+      const active = selects.filter((s) => s.value).map((s) => [`data-${s.dataset.filter}`, s.value])
+      const sort = sortSelect?.value || 'newest'
+
+      const address = new URL(location.href)
+      for (const s of selects.filter((s) => 'filterUrl' in s.dataset)) {
+        if (s.value) address.searchParams.set(s.dataset.filter!, s.value)
+        else address.searchParams.delete(s.dataset.filter!)
+      }
+      if (address.href !== location.href) history.replaceState(history.state, '', address)
+
+      const hasFilter = Boolean(q || col || active.length)
+      resetBtn?.classList.toggle('hidden', !hasFilter)
+
+      // Paid placements stay on top in every order; "newest" is the site's default order.
+      const item = (card: HTMLElement): Orderable => ({
+        title: card.dataset.title ?? '',
+        added: card.dataset.added,
+        sponsored: card.dataset.sponsored === '1',
+        sponsoredPriority: Number(card.dataset.sponsoredPriority || 0),
+        byTimskp: card.dataset.timskp === '1',
+      })
+      const byTitle = (a: Orderable, b: Orderable) => a.title.localeCompare(b.title)
+      const compare: (a: Orderable, b: Orderable) => number =
+        {
+          title: byTitle,
+          'title-desc': (a: Orderable, b: Orderable) => byTitle(b, a),
+          oldest: (a: Orderable, b: Orderable) => (a.added ?? '').localeCompare(b.added ?? '') || byTitle(a, b),
+        }[sort] ?? defaultOrder
+      const sorted = [...cards].sort((a, b) => paidFirst(item(a), item(b)) || compare(item(a), item(b)))
+
+      let matched = 0
+      let shown = 0
+      for (const card of sorted) {
+        const matchQ = !q || (card.dataset.search || '').includes(q)
+        const matchCol = !col || card.dataset.collection === col
+        const matches =
+          matchQ && matchCol && active.every(([attr, value]) => (card.getAttribute(attr) || '').split(',').includes(value))
+        if (matches) {
+          matched++
+          const show = matched <= visibleLimit
+          card.classList.toggle('hidden', !show)
+          if (show) shown++
+        } else {
+          card.classList.add('hidden')
+        }
+        grid?.appendChild(card)
+      }
+
+      // The ad card sits after the fifth visible card.
+      if (ad) grid?.insertBefore(ad, Array.from(grid.querySelectorAll('[data-resource-card]:not(.hidden)'))[5] ?? null)
+
+      for (const chip of chips) {
+        chip.setAttribute('aria-pressed', String((field(chip.dataset.chip!)?.value ?? '') === chip.dataset.value))
+      }
+      dot?.classList.toggle('hidden', active.length === 0)
+      if (countEl) countEl.textContent = String(matched)
+
+      if (grid) grid.dataset.ready = ''
+
+      empty?.classList.toggle('hidden', matched > 0)
+      grid?.classList.toggle('hidden', matched === 0)
+
+      const hasMore = shown < matched
+      pagination?.classList.toggle('hidden', !hasMore)
+      pagination?.classList.toggle('flex', hasMore)
+      if (shownEl) shownEl.textContent = String(shown)
+      if (totalEl) totalEl.textContent = String(matched)
+      if (progressEl) {
+        const pct = matched > 0 ? Math.round((shown / matched) * 100) : 0
+        progressEl.style.width = `${pct}%`
+      }
+    }
+
+    // timui Select emits `change` on its hidden input.
+    root.addEventListener('change', (e) => {
+      if (e.target instanceof HTMLElement && e.target.matches('[data-tk-select-input]')) apply(true)
+    })
+
+    const typeTabs = Array.from(root.querySelectorAll<HTMLElement>('[data-type-tab]'))
+    function setType(value: string) {
+      if (!colSelect) return
+      colSelect.value = value
+      typeTabs.forEach((t) => t.setAttribute('aria-pressed', String(t.dataset.typeTab === value)))
+      apply(true)
+    }
+    typeTabs.forEach((tab) => tab.addEventListener('click', () => setType(tab.dataset.typeTab ?? '')))
+
+    searchInput?.addEventListener('input', () => apply(true))
+
+    loadMoreBtn?.addEventListener('click', () => {
+      visibleLimit += pageSize
+      apply(false)
+    })
+
+    function clearFilters() {
+      for (const input of selects) setSelect(input, '')
+      if (sortSelect) setSelect(sortSelect, 'newest')
+      apply(true)
+    }
+
+    resetBtn?.addEventListener('click', () => {
+      if (searchInput) searchInput.value = ''
+      setType('')
+      root.querySelectorAll<HTMLElement>('[data-tk-select]').forEach((wrap) => {
+        if (wrap.querySelector('[data-filter-sort]')) return
+        wrap.dispatchEvent(new CustomEvent('tk-select-set', { bubbles: true, detail: wrap.dataset.defaultValue || '' }))
+      })
+      apply(true)
+    })
+
+    // A linked choice (?style=anime) arrives selected. The value is set by hand because the
+    // Select's own script may not be listening yet.
+    const params = new URLSearchParams(location.search)
+    for (const input of selects.filter((s) => 'filterUrl' in s.dataset)) {
+      const wrap = input.closest<HTMLElement>('[data-tk-select]')
+      const option = Array.from(wrap?.querySelectorAll<HTMLElement>('[role="option"]') ?? []).find(
+        (o) => o.dataset.value === params.get(input.dataset.filter!),
+      )
+      if (!option || !wrap) continue
+      input.value = option.dataset.value!
+      wrap.querySelector('[data-tk-select-label]')!.textContent = option.dataset.label ?? ''
+      wrap.querySelectorAll('[role="option"]').forEach((o) => {
+        o.setAttribute('aria-selected', String(o === option))
+        o.querySelector('svg')?.classList.toggle('opacity-0', o !== option)
+      })
+    }
+
+    apply(true)
+  })
+</script>

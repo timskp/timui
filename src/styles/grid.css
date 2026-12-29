@@ -1,0 +1,98 @@
+/* One grid from About to the last call: the same four columns everywhere, two lines running down the
+   page, cells that share their borders. Clickable cells are the library's Card, corners and hover as is. */
+html:has([data-grid]) :is(#about, #audience, #contents, #community, #blog, #faq) { padding-block: 0; border-block: 0; border-top: 1px solid var(--color-border); }
+html:has([data-grid]) :is(#about, #audience, #contents, #community, #blog, #faq) > .wrap { border-inline: 1px solid var(--color-border); }
+html:has([data-grid]) #faq > .wrap { padding: clamp(2rem, 4vw, 3rem) var(--pad); }
+
+/* Neighbours overlap by one pixel, upwards and leftwards, so one line is drawn between them and no card
+   spills into the next section, which would paint over its bottom corner. */
+html:has([data-grid]) :is(.about-projects li, .cells li, .networks li, .posts li, #audience .bento-cell) { display: grid; margin: -1px 0 0 -1px; }
+html:has([data-grid]) :is(.about-project, .cell, .net, .post, .person):is(:hover, :focus-visible, :focus-within) { z-index: 3; }
+/* The corner ticks sit above every neighbour (and above pictures), on all cards alike. */
+html:has([data-grid]) main .sec:not(.hero) .frame::before,
+html:has([data-grid]) main .sec:not(.hero) .frame::after { z-index: 2; }
+
+/* About: title on the left half, text on the right, the projects from the second column on. */
+html:has([data-grid]) #about > .wrap { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; }
+html:has([data-grid]) #about .about-title { grid-column: 1 / 3; padding: 2.5rem var(--pad); }
+html:has([data-grid]) #about .about-text { display: contents; }
+html:has([data-grid]) #about .about-copy { grid-column: 3 / 5; display: grid; gap: 1rem; align-content: center; padding: 2.5rem var(--pad); border-left: 1px solid var(--color-border); }
+html:has([data-grid]) #about .about-projects { grid-column: 2 / 5; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; border-top: 1px solid var(--color-border); list-style: none; }
+html:has([data-grid]) .about-project { align-items: flex-start; gap: .75rem; height: 100%; padding: 1.25rem var(--pad); color: inherit; text-decoration: none; }
+html:has([data-grid]) .about-project .lockup { height: 1.125rem; }
+
+/* Who it is for: the words in the first column, then three columns that step down. */
+html:has([data-grid]) #audience .bento { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; }
+html:has([data-grid]) #audience .bento-head { justify-content: flex-end; gap: 1rem; padding: 2.5rem var(--pad); border: 0; background: none; }
+html:has([data-grid]) #audience .bento-head .p { margin-top: .75rem; }
+html:has([data-grid]) #audience .bento-cell { grid-template-rows: auto 1fr; border-left: 1px solid var(--color-border); }
+html:has([data-grid]) #audience .bento-cell::before { content: ''; height: 0; }
+html:has([data-grid]) #audience .bento-cell:nth-of-type(2)::before { height: 4rem; }
+html:has([data-grid]) #audience .bento-cell:nth-of-type(3)::before { height: 8rem; }
+html:has([data-grid]) #audience .person figure { aspect-ratio: 4 / 5; margin: 0; }
+
+/* Inside: the heading takes two cells and the tiles fill the rest. */
+html:has([data-grid]) #contents > .wrap { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+html:has([data-grid]) #contents .head { grid-column: 3 / 5; grid-row: 1; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: .75rem; margin: 0; padding: 2rem var(--pad); }
+html:has([data-grid]) #contents .head > .p { justify-self: start; }
+html:has([data-grid]) #contents .cells { display: contents; }
+html:has([data-grid]) #contents .cell { min-height: 10rem; }
+
+/* Community: the picture holds two columns against the lines; words and networks in the other two. */
+html:has([data-grid]) #community .follow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; }
+html:has([data-grid]) #community .follow-art { align-self: stretch; height: 100%; min-height: 26rem; aspect-ratio: auto; border: 0; border-right: 1px solid var(--color-border); }
+html:has([data-grid]) #community .follow-side { justify-content: space-between; gap: 0; }
+html:has([data-grid]) #community .follow-side header { padding: 2.5rem var(--pad); }
+html:has([data-grid]) #community .networks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; }
+html:has([data-grid]) #community .networks li:last-child:nth-child(odd) { grid-column: span 2; }
+html:has([data-grid]) #community .net { padding: 1rem var(--pad) !important; }
+
+/* Articles: four in a row, edge to edge. */
+html:has([data-grid]) #blog .head { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin: 0; }
+html:has([data-grid]) #blog .head > div { grid-column: 1 / 4; padding: 2rem var(--pad); }
+html:has([data-grid]) #blog .head > :last-child { justify-self: stretch; display: flex; align-items: center; justify-content: center; align-self: stretch; height: auto; border-width: 0 0 0 1px; }
+html:has([data-grid]) #blog .posts { gap: 0; border-top: 1px solid var(--color-border); }
+
+@media (max-width: 64rem) {
+  html:has([data-grid]) #about > .wrap { grid-template-columns: minmax(0, 1fr); }
+  html:has([data-grid]) #about :is(.about-title, .about-copy, .about-projects) { grid-column: auto; border-left: 0; }
+  html:has([data-grid]) #about .about-projects { grid-template-columns: minmax(0, 1fr); }
+  html:has([data-grid]) #audience .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html:has([data-grid]) #audience .bento-cell::before { display: none; }
+  html:has([data-grid]) #audience .bento-cell { grid-template-rows: auto; }
+  html:has([data-grid]) #contents > .wrap { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html:has([data-grid]) #contents .head { grid-column: 1 / -1; grid-row: auto; }
+  html:has([data-grid]) #community .follow { grid-template-columns: minmax(0, 1fr); }
+  html:has([data-grid]) #community .follow-art { min-height: 0; aspect-ratio: 1200 / 896; border: 0; border-bottom: 1px solid var(--color-border); }
+}
+@media (max-width: 36rem) {
+  html:has([data-grid]) #audience .bento { grid-template-columns: minmax(0, 1fr); }
+  html:has([data-grid]) #blog .head { grid-template-columns: minmax(0, 1fr); }
+  html:has([data-grid]) #blog .head > div { grid-column: auto; }
+  html:has([data-grid]) #blog .head > :last-child { justify-self: start; margin: 0 var(--pad) 1.5rem; border-width: 1px; }
+}
+
+/* Projects keep their inside; only their heading meets the grid. */
+html:has([data-grid]) #projects { padding-top: 0; border-block: 0; border-top: 1px solid var(--color-border); }
+html:has([data-grid]) #projects .head { margin: 0; padding: 2rem var(--pad); border-inline: 1px solid var(--color-border); }
+html.flow:has([data-grid]) #projects .head { margin-inline: var(--m); padding-inline: var(--pad); }
+
+html:has([data-grid]) :is(.about-projects li, .cells li, .networks li, .posts li) { min-width: 0; }
+@media (max-width: 48rem) {
+  html:has([data-grid]) #community .networks { grid-template-columns: minmax(0, 1fr); }
+  html:has([data-grid]) #community .networks li:last-child:nth-child(odd) { grid-column: auto; }
+  html:has([data-grid]) #contents .cell-open { padding: 1rem; overflow-wrap: anywhere; }
+}
+@media (max-width: 36rem) {
+  html:has([data-grid]) #blog .head > :last-child { min-height: 2.75rem; padding-inline: 1.25rem; }
+}
+@media (max-width: 64rem) {
+}
+
+/* A section that follows a row of cells takes their bottom border as its top line. */
+html:has([data-grid]) :is(#audience, #projects, #community, #blog) { border-top: 0; }
+
+/* Nothing spills upwards out of its section: the first row would paint over the bottom corners of the
+   cells above. Its top line is the one already drawn there; the card still draws its own corner on it. */
+html:has([data-grid]) #audience .bento-cell { margin-top: 0; }
+html:has([data-grid]) #audience .bento-cell:nth-of-type(1) .person { border-top-width: 0; }

@@ -1,0 +1,71 @@
+---
+/** Phones and tablets: a bottom bar with the main sections and search, and a "More" sheet with the rest. */
+import TabBar, { type TabBarItem } from '../TabBar.astro'
+import Modal from '../Modal.astro'
+import Icon from '../Icon.astro'
+import ArrowIcon from '../ArrowIcon.astro'
+import type { FooterColumn } from '../Footer.astro'
+
+interface Props {
+  activeNav: string
+  tabs: TabBarItem[]
+  rest: { id: string; label: string; href: string; icon: any }[]
+  /** Project and ecosystem links, as in the footer. */
+  pages: FooterColumn[]
+  privacyUrl: string
+  text: { nav: string; more: string; close: string; privacy: string; cookiePrefs: string }
+}
+const { activeNav, tabs, rest, pages, privacyUrl, text } = Astro.props
+---
+
+<TabBar items={tabs} label={text.nav}>
+  <Icon slot="home" name="home" class="size-5" />
+  <Icon slot="tools" name="wrench" class="size-5" />
+  <Icon slot="search" name="search" class="size-5" />
+  <Icon slot="prompts" name="terminal" class="size-5" />
+  <Icon slot="more" name="more" class="size-5" />
+</TabBar>
+
+<Modal id="more-sheet" title={text.more} closeLabel={text.close} sheet class="lg:hidden">
+  <ul class="m-0 grid list-none grid-cols-3 gap-2 p-0">
+    {rest.map((item) => (
+      <li>
+        <a
+          href={item.href}
+          aria-current={activeNav === item.id ? 'page' : undefined}
+          class="flex h-full flex-col items-center gap-2 border border-border bg-bg px-2 py-3 text-center text-xs text-fg-muted transition active:scale-95 aria-[current=page]:border-accent aria-[current=page]:text-fg"
+        >
+          <Icon name={item.icon} class="size-5 shrink-0 text-accent" />
+          <span class="leading-tight">{item.label}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+
+  {pages.map((column) => (
+    <>
+      <p class="mt-5 mb-1 font-mono text-2xs uppercase tracking-widest text-fg-muted">{column.title}</p>
+      <ul class="m-0 list-none p-0">
+        {column.links.map((link) => (
+          <li class="border-b border-border/60">
+            <a
+              href={link.href}
+              class="flex min-h-11 items-center justify-between gap-3 text-fg transition-colors active:text-accent"
+              {...(link.external ? { target: '_blank', rel: 'noopener' } : {})}
+            >
+              <span>{link.label}</span>
+              <ArrowIcon direction={link.external ? 'up-right' : 'right'} class="size-3.5 shrink-0 text-fg-muted" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </>
+  ))}
+
+  <div class="mt-4 flex flex-wrap gap-5 text-xs text-fg-muted">
+    <a href={privacyUrl} class="flex min-h-11 items-center transition-colors active:text-accent">{text.privacy}</a>
+    <button type="button" data-open-cookie-prefs data-tk-modal-close class="min-h-11 cursor-pointer transition-colors active:text-accent">
+      {text.cookiePrefs}
+    </button>
+  </div>
+</Modal>

@@ -1,0 +1,6 @@
+---
+import { TIMSKP_BADGE_CLASS } from '../../lib/card'
+interface Props { label: string; class?: string }
+const { label, class: className } = Astro.props
+---
+<span class:list={[TIMSKP_BADGE_CLASS, className]}>{label}</span>

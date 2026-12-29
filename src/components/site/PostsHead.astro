@@ -1,0 +1,14 @@
+---
+/** Heading of a group of articles, with the link to all of them in the last column. */
+import ArrowIcon from '../ArrowIcon.astro'
+import Badge from '../Badge.astro'
+import Button from '../Button.astro'
+import WordTitle from './WordTitle.astro'
+
+interface Props { badge?: string; title: string; button: string; href: string }
+const { badge, title, button, href } = Astro.props
+---
+<header class="head latest">
+  <div>{badge && <Badge>{badge}</Badge>}<WordTitle text={title} /></div>
+  <Button href={href} variant="secondary" size="lg" caps>{button}<ArrowIcon direction="right" /></Button>
+</header>

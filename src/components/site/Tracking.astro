@@ -1,0 +1,30 @@
+---
+/** Search Console verification and Google Tag Manager. Nothing loads without the values, and GTM waits for consent. */
+interface Props { gtm?: string; google?: string; consentKey: string; consentEvent: string }
+const { gtm = '', google = '', consentKey, consentEvent } = Astro.props
+const gtmId = /^GTM-[A-Z0-9]+$/i.test(gtm.trim()) ? gtm.trim() : ''
+---
+{google && <meta name="google-site-verification" content={google} />}
+{gtmId && (
+  <script is:inline define:vars={{ gtmId, consentKey, consentEvent }}>
+    ;(() => {
+      let loaded = false
+      const load = (consent) => {
+        // GTM holds tags of both categories and follows Consent Mode.
+        if (loaded || !consent || !(consent.analytics || consent.marketing)) return
+        loaded = true
+        window.dataLayer = window.dataLayer || []
+        window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' })
+        const script = document.createElement('script')
+        script.async = true
+        script.src = 'https://www.googletagmanager.com/gtm.js?id=' + gtmId
+        document.head.appendChild(script)
+      }
+      try {
+        const saved = JSON.parse(localStorage.getItem(consentKey))
+        if (saved && saved.version === 1) load(saved)
+      } catch {}
+      window.addEventListener(consentEvent, (event) => load(event.detail))
+    })()
+  </script>
+)}

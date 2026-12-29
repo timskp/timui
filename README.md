@@ -77,3 +77,7 @@ Put this in `<head>` before the CSS (change the key if you set `storageKey` on `
 4. In each site: change the tag in `package.json`, `npm install`, deploy. Renovate can open these PRs.
 
 Try a change locally before tagging: `npm link` in this repo, then `npm link @timskp/timui` in the site.
+
+## Rule
+
+Every interface component of every timskp site lives here. Missing a piece? Add it here and import it. Lists: `src/components/site/README.md` and `src/components/library/README.md`.

@@ -1,0 +1,174 @@
+---
+/**
+ * The only card for prompts, wherever they are listed. Image prompts are a vertical picture;
+ * UI prompts get an interface preview on top of the text.
+ */
+import TimskpBadge from './TimskpBadge.astro'
+import Icon from '../Icon.astro'
+import ArrowIcon from '../ArrowIcon.astro'
+import PromptCopyScript from './PromptCopyScript.astro'
+import Button from '../Button.astro'
+import { CARD_SURFACE, SPONSORED_MARK, SPONSORED_SURFACE } from '../../lib/card'
+interface Props {
+  resource: any
+  searchText: string
+  /** Attributes of the preview picture; absent when the prompt has none. */
+  preview?: Record<string, unknown>
+  text: { timskp: string; sponsored: string; viewMore: string; copy: string; copied: string }
+}
+const { resource, searchText, preview, text } = Astro.props
+const isUi = resource.promptType === 'ui'
+const isImage = resource.promptType === 'image'
+const promptText = resource.promptText || resource.summary
+const marked = resource.sponsoredPinInListings || resource.sponsoredHighlightInListings
+const surface = resource.sponsoredHighlightInListings ? SPONSORED_SURFACE : CARD_SURFACE
+const hasPreview = Boolean(preview)
+---
+
+{isImage ? (
+  <>
+  {/* Purely visual at rest: everything else appears on hover or focus. */}
+  <article
+    class:list={['relative', surface, 'aspect-3/4']}
+    data-resource-card
+    data-collection="prompts"
+    data-category={resource.category.join(',')}
+    data-pricing={resource.pricingModel}
+    data-style={resource.styles.join(',')}
+    data-model={resource.models.join(',')}
+    data-featured={resource.featured ? '1' : '0'}
+    data-sponsored={resource.sponsoredPinInListings ? '1' : '0'}
+    data-sponsored-priority={resource.sponsoredPriority ?? 0}
+    data-timskp={resource.byTimskp ? '1' : undefined}
+    data-title={resource.title.toLowerCase()}
+    data-added={resource.addedAt}
+    data-search={searchText.toLowerCase()}
+  >
+    {hasPreview ? (
+      <img
+        {...preview}
+        sizes="(min-width: 80rem) calc((100vw - 22.5rem) / 3), (min-width: 64rem) calc((100vw - 21rem) / 2), 45vw"
+        alt={resource.title}
+        loading="lazy"
+        decoding="async"
+        class="h-full w-full object-cover"
+      />
+    ) : (
+      <div role="img" aria-label={resource.title} class="flex h-full w-full flex-col justify-between overflow-hidden bg-bg">
+        <span class="m-6 size-12 self-end rounded-full border border-primary" />
+        <span class="h-2/5 w-full bg-primary-soft [clip-path:polygon(0_100%,35%_30%,55%_65%,75%_0,100%_100%)]" />
+      </div>
+    )}
+
+    {resource.byTimskp && <TimskpBadge label={text.timskp} class="pointer-events-none absolute left-3 top-3 z-10" />}
+    {marked && <span class:list={['theme-dark pointer-events-none absolute right-3 top-3 z-10 bg-bg/85 px-2 py-1', SPONSORED_MARK]}>{resource.sponsoredBadge || text.sponsored}</span>}
+
+    <!-- Makes the whole card open the prompt. On touch screens (no hover) a tap goes straight there. -->
+    <a href={resource.url} class="absolute inset-0" aria-label={`${text.viewMore}: ${resource.title}`}></a>
+
+    <div class="pointer-events-none absolute inset-0 flex flex-col justify-between gap-3 bg-bg/85 p-5 opacity-0 backdrop-blur-xs transition-opacity duration-250 ease-out group-hover:opacity-100 group-focus-within:opacity-100 pointer-coarse:hidden">
+      <p class="line-clamp-6 font-mono text-xs leading-relaxed text-fg-body">
+        {promptText}
+      </p>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <Button
+          size="sm"
+          class="pointer-events-auto"
+          data-copy-prompt={promptText}
+          data-copy-label={text.copy}
+          data-copied-label={text.copied}
+        >
+          <Icon name="copy" class="size-3.5 shrink-0" />
+          <span data-copy-text>{text.copy}</span>
+        </Button>
+        <Button size="sm" variant="secondary" href={resource.url} class="pointer-events-auto">
+          <span>{text.viewMore}</span>
+          <ArrowIcon direction="up-right" class="size-3.5 shrink-0" />
+        </Button>
+      </div>
+    </div>
+  </article>
+  </>
+) : (
+  <article
+    data-resource-card
+    data-collection="prompts"
+    data-category={resource.category.join(',')}
+    data-pricing={resource.pricingModel}
+    data-style={resource.styles.join(',')}
+    data-model={resource.models.join(',')}
+    data-featured={resource.featured ? '1' : '0'}
+    data-sponsored={resource.sponsoredPinInListings ? '1' : '0'}
+    data-sponsored-priority={resource.sponsoredPriority ?? 0}
+    data-timskp={resource.byTimskp ? '1' : undefined}
+    data-title={resource.title.toLowerCase()}
+    data-added={resource.addedAt}
+    data-search={searchText.toLowerCase()}
+    class:list={['relative flex flex-col', surface]}
+  >
+    {isUi && (hasPreview ? (
+      <img
+        {...preview}
+        sizes="(min-width: 80rem) calc((100vw - 22.5rem) / 3), (min-width: 64rem) calc((100vw - 21rem) / 2), (min-width: 40rem) 45vw, 100vw"
+        alt=""
+        loading="lazy"
+        class="aspect-video w-full border-b border-border object-cover"
+      />
+    ) : (
+      <div aria-hidden="true" class="flex aspect-video w-full flex-col gap-2 border-b border-border bg-bg p-4">
+        <div class="flex items-center gap-1.5">
+          <span class="size-2 bg-primary"></span>
+          <span class="h-2 w-16 bg-surface-hover"></span>
+          <span class="ml-auto h-2 w-8 bg-surface-hover"></span>
+          <span class="h-2 w-8 bg-surface-hover"></span>
+        </div>
+        <div class="flex min-h-0 flex-1 gap-2">
+          <div class="w-1/5 border border-border bg-card"></div>
+          <div class="flex flex-1 flex-col gap-2">
+            <div class="grid flex-1 grid-cols-3 gap-2">
+              <div class="border border-border bg-card"></div>
+              <div class="border border-border bg-card"></div>
+              <div class="border border-border bg-card"></div>
+            </div>
+            <div class="flex-2 border border-border bg-card"></div>
+          </div>
+        </div>
+      </div>
+    ))}
+
+    <div class="flex flex-1 flex-col justify-between gap-6 p-6">
+      <div>
+        <p class="flex items-center justify-between gap-3 font-mono text-2xs uppercase tracking-wider text-fg-muted">
+          <span>{resource.categoryName}</span>
+          {marked && <span class={SPONSORED_MARK}>{resource.sponsoredBadge || text.sponsored}</span>}
+        </p>
+        {resource.byTimskp && <TimskpBadge label={text.timskp} class="mt-2" />}
+        <h3 class="mt-3 text-lg font-semibold leading-snug text-fg transition-colors group-hover:text-accent">
+          <!-- after:inset-0 stretches this link over the whole card -->
+          <a href={resource.url} class="after:absolute after:inset-0">{resource.title}</a>
+        </h3>
+        <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-fg-body">{resource.summary}</p>
+      </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <Button
+            size="sm"
+            class="z-10"
+            data-copy-prompt={resource.promptText || resource.summary}
+            data-copy-label={text.copy}
+            data-copied-label={text.copied}
+          >
+            <Icon name="copy" class="size-3.5 shrink-0" />
+            <span data-copy-text>{text.copy}</span>
+          </Button>
+          <Button size="sm" variant="secondary" href={resource.url} class="relative z-10" aria-label={`${text.viewMore}: ${resource.title}`}>
+            <span>{text.viewMore}</span>
+            <ArrowIcon direction="up-right" class="size-3.5 shrink-0" />
+          </Button>
+        </div>
+    </div>
+  </article>
+)}
+
+<PromptCopyScript />

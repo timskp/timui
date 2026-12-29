@@ -1,0 +1,380 @@
+---
+/** Search over the whole site, opened by any [data-open-search] or Ctrl K. */
+import { TIMSKP_BADGE_CLASS } from '../../lib/card'
+import { LOGO_FRAME, LOGO_PLATE } from '../../lib/logo'
+import Icon from '../Icon.astro'
+import ArrowIcon from '../ArrowIcon.astro'
+import ToolLogo from './ToolLogo.astro'
+interface Props {
+  locale: string
+  indexUrl: string
+  collections: Record<string, string>
+  ads?: any[]
+  text: Record<'empty' | 'noResults' | 'sponsored' | 'timskp' | 'search' | 'placeholder' | 'clear' | 'cancel', string>
+}
+const { locale, indexUrl, collections, ads = [], text } = Astro.props
+---
+
+<div
+  id="search-modal"
+  data-locale={locale}
+  data-index-url={indexUrl}
+  data-empty={text.empty}
+  data-no-results={text.noResults}
+  data-sponsored-label={text.sponsored}
+  data-timskp-label={text.timskp}
+  data-timskp-class={TIMSKP_BADGE_CLASS}
+  data-collections={JSON.stringify(collections)}
+  data-open="false"
+  aria-hidden="true"
+  class="search-modal-backdrop fixed inset-0 z-50 flex items-start justify-center bg-scrim backdrop-blur-[2px] max-lg:bottom-(--tab-bar-space) max-lg:px-3 max-lg:pt-[calc(env(safe-area-inset-top)+4.5rem)] lg:px-4 lg:pt-20"
+  role="dialog"
+  aria-modal="true"
+  aria-label={text.search}
+>
+  <div class="search-modal-dialog tick-card tick-card-accent flex w-full max-w-2xl flex-col border border-border-strong bg-surface shadow-2xl max-lg:max-h-[min(65dvh,calc(var(--search-vvh,100dvh)-6rem))] max-lg:self-start">
+    <div class="flex items-center gap-3 border-b border-border p-3">
+      <svg class="h-4 w-4 shrink-0 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"></circle>
+        <path d="m21 21-4.3-4.3"></path>
+      </svg>
+      <input
+        id="search-modal-input"
+        type="search"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder={text.placeholder}
+        class="w-full bg-transparent text-sm text-fg placeholder:text-fg-muted focus:outline-none focus-visible:outline-none"
+      />
+      <button
+        id="search-modal-clear"
+        type="button"
+        aria-label={text.clear}
+        class="hidden size-6 shrink-0 cursor-pointer items-center justify-center text-fg-muted hover:text-fg"
+      >
+        <Icon name="x" class="size-3.5" />
+      </button>
+      <button
+        id="search-modal-close"
+        type="button"
+        class="shrink-0 cursor-pointer border border-border bg-muted px-2 py-0.5 text-2xs uppercase tracking-wider text-fg-muted transition-colors hover:border-border-strong hover:text-fg pointer-coarse:min-h-9 pointer-coarse:px-3"
+      >
+        <span class="pointer-coarse:hidden max-lg:hidden">ESC</span>
+        <span class="lg:pointer-fine:hidden">{text.cancel}</span>
+      </button>
+    </div>
+
+    <div id="search-modal-results" class="min-h-0 flex-1 overflow-y-auto overscroll-contain sm:max-h-[60vh]">
+      <p class="px-3 py-10 text-xs text-fg-muted">{text.empty}</p>
+    </div>
+
+    {ads.length > 0 && (
+      <div data-ad-rotator class="grid in-data-short:hidden">
+        {ads.map((ad, index) => (
+      <a
+        {...ad.link}
+        data-ad-slide
+        data-state={index === 0 ? 'active' : 'off'}
+        class="ad-slide col-start-1 row-start-1 min-w-0 flex items-center justify-between gap-4 border-t border-border bg-bg/60 p-3 text-xs transition-colors hover:bg-muted"
+      >
+        <div class="flex min-w-0 items-center gap-3">
+          {ad.showLogo && <ToolLogo name={ad.name} src={ad.logoSrc} size="md" />}
+          <div class="min-w-0">
+            <span class="block line-clamp-2 font-medium text-fg">{ad.title}</span>
+            <p class="mt-0.5 line-clamp-2 text-label text-fg-muted">{ad.summary}</p>
+          </div>
+        </div>
+        <span class="flex shrink-0 items-center gap-2.5">
+          <span class="text-3xs uppercase tracking-widest text-fg-muted/80">
+            {ad.ctaLabel}
+          </span>
+          <ArrowIcon direction={ad.house ? 'right' : 'up-right'} class="size-3.5 text-accent" />
+        </span>
+      </a>
+        ))}
+      </div>
+    )}
+
+  </div>
+</div>
+
+<script is:inline define:vars={{ logoFrame: LOGO_FRAME, logoPlate: LOGO_PLATE }}>
+  (() => {
+    const modal = document.getElementById('search-modal')
+    const input = document.getElementById('search-modal-input')
+    const clearBtn = document.getElementById('search-modal-clear')
+    const results = document.getElementById('search-modal-results')
+    const closeBtn = document.getElementById('search-modal-close')
+    if (!modal || !input || !results) return
+
+    const locale = modal.dataset.locale || 'en'
+    const emptyText = modal.dataset.empty || 'Type to search...'
+    const noResultsText = modal.dataset.noResults || 'No results for'
+    const sponsoredFallback = modal.dataset.sponsoredLabel || 'Sponsored'
+    let collectionLabels = {}
+    try {
+      collectionLabels = JSON.parse(modal.dataset.collections || '{}')
+    } catch {
+      collectionLabels = {}
+    }
+
+    const GROUP_ORDER = ['tools', 'prompts', 'alternatives']
+    const GROUP_LIMITS = { tools: 8, prompts: 5, alternatives: 5 }
+    let indexCache = null
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str)
+    }
+
+    function highlightMatch(text, q) {
+      const raw = String(text ?? '')
+      if (!q) return escapeHtml(raw)
+      const lower = raw.toLowerCase()
+      const idx = lower.indexOf(q)
+      if (idx === -1) return escapeHtml(raw)
+      const before = escapeHtml(raw.slice(0, idx))
+      const match = escapeHtml(raw.slice(idx, idx + q.length))
+      const after = escapeHtml(raw.slice(idx + q.length))
+      return `${before}<mark class="bg-transparent font-semibold text-accent">${match}</mark>${after}`
+    }
+
+    function getInitials(name) {
+      return String(name ?? '')
+        .split(/[\s-]+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((w) => (w[0] || '').toUpperCase())
+        .join('')
+    }
+
+    const ARROW_SVG = '<svg class="size-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>'
+
+    // Alternatives show the original tool (logo + name), like the cards on the site.
+    const rowTitle = (item) => (item.collection === 'alternatives' && item.targetName ? item.targetName : item.title)
+    const rowSub = (item) => (item.collection === 'alternatives' ? collectionLabels.alternatives || '' : item.summary)
+
+    function renderIcon(item) {
+      const picture = item.thumb || item.logo
+      if (picture) {
+        const fit = item.thumb ? 'object-cover' : 'object-contain'
+        const plate = item.lightLogo ? logoPlate : ''
+        return `<span class="${logoFrame} size-9"><img src="${escapeAttr(picture)}" alt="" class="h-full w-full ${fit} ${plate}" loading="lazy" /></span>`
+      }
+      if (item.collection === 'tools') {
+        const initials = escapeHtml(getInitials(item.targetName || item.title))
+        return `<span aria-hidden="true" class="${logoFrame} size-9 font-display text-xs font-bold tracking-wider text-accent">${initials}</span>`
+      }
+      if (item.collection === 'prompts') {
+        return `<span aria-hidden="true" class="${logoFrame} size-9 text-fg-muted transition-colors group-hover:text-accent"><svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square"><path d="m7 8-4 4 4 4"></path><path d="m17 8 4 4-4 4"></path><path d="m14 4-4 16"></path></svg></span>`
+      }
+      if (item.collection === 'alternatives') {
+        return `<span aria-hidden="true" class="${logoFrame} size-9 text-fg-muted transition-colors group-hover:text-accent"><svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square"><path d="m16 3 4 4-4 4"></path><path d="M20 7H4"></path><path d="m8 21-4-4 4-4"></path><path d="M4 17h16"></path></svg></span>`
+      }
+      return `<span aria-hidden="true" class="${logoFrame} size-9 text-fg-muted transition-colors group-hover:text-accent"><svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square"><circle cx="12" cy="12" r="4"></circle></svg></span>`
+    }
+
+    function scoreItem(item, q) {
+      const title = String(item.title || '').toLowerCase()
+      if (title === q) return 4
+      if (title.startsWith(q)) return 3
+      if (title.includes(q)) return 2
+      return 1
+    }
+
+    const indexUrl = modal.dataset.indexUrl || `/search-index-${locale}.json`
+
+    async function loadIndex() {
+      if (indexCache) return indexCache
+      const res = await fetch(indexUrl)
+      indexCache = res.ok ? await res.json() : []
+      return indexCache
+    }
+
+    function isOpen() {
+      return modal.getAttribute('data-open') === 'true'
+    }
+
+    // Phones: the panel is a layer over the page, so the system "back" closes it, and it never
+    // grows taller than what the on-screen keyboard leaves visible.
+    const isSmall = () => matchMedia('(max-width: 63.99rem)').matches
+    const inHistory = () => Boolean(history.state && history.state.search)
+    const fitViewport = () => {
+      modal.style.setProperty('--search-vvh', `${window.visualViewport.height}px`)
+      // With the keyboard up there is no room for the ad: the results come first.
+      modal.toggleAttribute('data-short', window.visualViewport.height < 560)
+    }
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', fitViewport)
+      fitViewport()
+    }
+    window.addEventListener('popstate', () => { if (isOpen()) closeModal() })
+    window.addEventListener('pagehide', () => { if (isOpen()) closeModal(false) })
+    // Leaving through a link inside the panel replaces its history entry instead of stacking on it.
+    modal.addEventListener('click', (e) => {
+      const link = e.target instanceof Element ? e.target.closest('a[href]') : null
+      if (!link || link.target || link.origin !== location.origin || !inHistory()) return
+      e.preventDefault()
+      location.replace(link.href)
+    })
+    document.querySelector('[data-tk-tab-bar]')?.addEventListener('click', (e) => {
+      if (isOpen() && !e.target.closest('[data-open-search]')) closeModal(false)
+    })
+
+    function openModal() {
+      if (isSmall() && !inHistory()) history.pushState({ search: true }, '')
+      modal.setAttribute('data-open', 'true')
+      modal.setAttribute('aria-hidden', 'false')
+      requestAnimationFrame(() => input.focus())
+      loadIndex()
+    }
+
+    function updateClearBtn() {
+      const hasValue = Boolean(input.value)
+      clearBtn?.classList.toggle('hidden', !hasValue)
+      clearBtn?.classList.toggle('flex', hasValue)
+    }
+
+    function renderEmpty() {
+      results.innerHTML = `<p class="px-3 py-10 text-xs text-fg-muted">${escapeHtml(emptyText)}</p>`
+    }
+
+    function closeModal(popHistory = true) {
+      if (popHistory !== false && isOpen() && inHistory()) history.back()
+      input.blur()
+      modal.setAttribute('data-open', 'false')
+      modal.setAttribute('aria-hidden', 'true')
+      setTimeout(() => {
+        if (!isOpen()) {
+          input.value = ''
+          updateClearBtn()
+          renderEmpty()
+        }
+      }, 220)
+    }
+
+    clearBtn?.addEventListener('click', () => {
+      input.value = ''
+      updateClearBtn()
+      renderEmpty()
+      input.focus()
+    })
+
+    document.querySelectorAll('[data-open-search]').forEach((btn) => {
+      btn.addEventListener('click', openModal)
+    })
+
+    closeBtn?.addEventListener('click', closeModal)
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal()
+    })
+
+    window.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        if (!isOpen()) openModal()
+        else closeModal()
+      } else if (e.key === 'Escape' && isOpen()) {
+        closeModal()
+      }
+    })
+
+    input.addEventListener('input', async () => {
+      updateClearBtn()
+      const q = input.value.trim().toLowerCase()
+      if (!q) {
+        renderEmpty()
+        return
+      }
+      const items = await loadIndex()
+      const matched = items.filter((item) => {
+        const colLabel = collectionLabels[item.collection] || item.collection
+        const hay = [item.title, item.summary, item.collection, colLabel, item.category, ...(item.tags || [])]
+          .join(' ')
+          .toLowerCase()
+        return hay.includes(q)
+      })
+
+      if (matched.length === 0) {
+        results.innerHTML = `<p class="px-3 py-10 text-xs text-fg-muted">${escapeHtml(noResultsText)} "${escapeHtml(q)}"</p>`
+        return
+      }
+
+      const groups = new Map()
+      for (const item of matched) {
+        const key = item.collection
+        if (!groups.has(key)) groups.set(key, [])
+        groups.get(key).push(item)
+      }
+
+      const orderedKeys = [
+        ...GROUP_ORDER.filter((k) => groups.has(k)),
+        ...[...groups.keys()].filter((k) => !GROUP_ORDER.includes(k)),
+      ]
+
+      results.innerHTML = orderedKeys
+        .map((key) => {
+          const allInGroup = groups.get(key)
+          allInGroup.sort((a, b) => {
+            const sb = Number(Boolean(b.sponsored))
+            const sa = Number(Boolean(a.sponsored))
+            if (sb !== sa) return sb - sa
+            if (sa && sb) {
+              const sp = (b.sponsoredPriority || 0) - (a.sponsoredPriority || 0)
+              if (sp !== 0) return sp
+            }
+            const own = Number(Boolean(b.byTimskp)) - Number(Boolean(a.byTimskp))
+            if (own !== 0) return own
+            const scoreDiff = scoreItem(b, q) - scoreItem(a, q)
+            if (scoreDiff !== 0) return scoreDiff
+            return 0
+          })
+          const limit = GROUP_LIMITS[key] || 5
+          const slice = allInGroup.slice(0, limit)
+          const label = collectionLabels[key] || key
+
+          const rows = slice
+            .map(
+              (item) => `
+              <a href="${escapeAttr(item.url)}" class="group flex items-center justify-between gap-3 p-3 transition-colors hover:bg-surface-hover">
+                <div class="flex min-w-0 items-center gap-3">
+                  ${renderIcon(item)}
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                      <span class="truncate text-sm font-medium leading-5 text-fg">${highlightMatch(rowTitle(item), q)}</span>
+                      ${item.sponsored ? `<span class="shrink-0 font-mono text-3xs uppercase tracking-widest text-fg-muted/80">${escapeHtml(item.sponsoredBadge || sponsoredFallback)}</span>` : ''}
+                      ${item.byTimskp ? `<span class="${escapeAttr(modal.dataset.timskpClass || '')}">${escapeHtml(modal.dataset.timskpLabel || '')}</span>` : ''}
+                    </div>
+                    <p class="mt-0.5 truncate text-xs leading-4 text-fg-muted">${escapeHtml(rowSub(item))}</p>
+                  </div>
+                </div>
+                <span class="tk-arrow size-3.5 shrink-0 text-fg-muted transition-colors group-hover:text-accent" data-dir="right" aria-hidden="true">${ARROW_SVG}${ARROW_SVG}</span>
+              </a>
+            `,
+            )
+            .join('')
+
+          return `
+            <section class="border-t border-border first:border-t-0">
+              <div class="flex items-center justify-between border-b border-border/70 bg-bg/50 px-3 py-2">
+                <span class="font-mono text-2xs uppercase tracking-[0.14em] text-fg-muted">${escapeHtml(label)}</span>
+                <span class="font-mono text-2xs tabular-nums text-fg-muted/70">${allInGroup.length}</span>
+              </div>
+              <div class="divide-y divide-border/70">
+                ${rows}
+              </div>
+            </section>
+          `
+        })
+        .join('')
+    })
+  })()
+</script>

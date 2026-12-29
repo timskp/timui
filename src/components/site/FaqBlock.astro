@@ -1,0 +1,13 @@
+---
+/** The page's questions, set as on the home, with FAQPage data. Sits right above the last call. */
+import FaqSection from './FaqSection.astro'
+import '../../styles/pages.css'
+
+interface Props { items: { question: string; answer: string }[]; title: string }
+const { items, title } = Astro.props
+---
+{items.length > 0 && (
+  <section class="sec ruled" id="faq">
+    <FaqSection items={items} title={title} idPrefix="general-faq" class="wrap padded" />
+  </section>
+)}

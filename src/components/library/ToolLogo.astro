@@ -1,0 +1,43 @@
+---
+import { LOGO_FRAME, LOGO_PLATE } from '../../lib/logo'
+
+interface Props {
+  name: string
+  /** Final address of the logo or of the picture. */
+  src?: string
+  /** The picture fills the frame (prompt thumbnail). */
+  cover?: boolean
+  /** For official marks that only read on a light background. */
+  plate?: boolean
+  size?: 'sm' | 'md' | 'lg' | 'xl' | '2xl'
+}
+
+const { name, src: resolved, cover: image, plate, size = 'md' } = Astro.props
+const initials = name
+  .split(/[\s-]+/)
+  .filter(Boolean)
+  .slice(0, 2)
+  .map((w) => w[0]?.toUpperCase() ?? '')
+  .join('')
+
+const sizeClass =
+  size === '2xl'
+    ? 'size-24 text-2xl'
+    : size === 'xl'
+    ? 'size-16 text-lg'
+    : size === 'lg'
+    ? 'size-12 text-sm'
+    : size === 'sm'
+      ? 'size-7 text-2xs'
+      : 'size-9 text-xs'
+---
+
+{resolved ? (
+  <span class:list={[LOGO_FRAME, sizeClass]}>
+    <img src={resolved} alt={name} loading="lazy" class:list={['h-full w-full', image ? 'object-cover' : 'object-contain', plate && LOGO_PLATE]} />
+  </span>
+) : (
+  <span aria-hidden="true" class:list={[LOGO_FRAME, 'font-display font-bold tracking-wider text-accent', sizeClass]}>
+    {initials}
+  </span>
+)}

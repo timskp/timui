@@ -1,0 +1,55 @@
+---
+/** Table of contents: a list on wide screens, a <details> on narrow ones. Marks the heading being read. */
+interface Props { items: { id: string; text: string; depth?: number }[]; label: string }
+const { items, label } = Astro.props
+---
+{items.length > 0 && (
+  <div class="toc" data-toc>
+    <details>
+      <summary>{label}</summary>
+      <nav aria-label={label}><ul>{items.map((h) => <li class:list={[(h.depth ?? 2) > 2 && 'sub']}><a href={`#${h.id}`} data-toc-id={h.id}>{h.text}</a></li>)}</ul></nav>
+    </details>
+    <nav class="toc-wide" aria-label={label}>
+      <p>{label}</p>
+      <ul>{items.map((h) => <li class:list={[(h.depth ?? 2) > 2 && 'sub']}><a href={`#${h.id}`} data-toc-id={h.id}>{h.text}</a></li>)}</ul>
+    </nav>
+  </div>
+)}
+<style is:global>
+  .toc { border-bottom: 1px solid var(--color-border); }
+  .toc details { display: none; }
+  .toc-wide { padding: 1.5rem clamp(1.25rem, 3vw, 2.5rem); }
+  .toc-wide p, .toc summary { margin: 0; font: 500 .75rem var(--font-mono); text-transform: uppercase; color: var(--color-fg-muted); }
+  .toc ul { margin: .75rem 0 0; padding: 0; list-style: none; }
+  .toc a { display: block; padding: .375rem 0 .375rem .75rem; border-left: 2px solid var(--color-border); font-size: .875rem; line-height: 1.4; color: var(--color-fg-muted); text-decoration: none; }
+  .toc .sub a { padding-left: 1.5rem; }
+  .toc a:hover { color: var(--color-fg); }
+  .toc a[aria-current] { border-left-color: var(--color-accent); color: var(--color-accent); }
+  @media (max-width: 60rem) {
+    .toc-wide { display: none; }
+    .toc details { display: block; }
+    .toc summary { padding: 1rem clamp(1.25rem, 3vw, 2.5rem); color: var(--color-fg); cursor: pointer; }
+    .toc details nav { padding: 0 clamp(1.25rem, 3vw, 2.5rem) 1rem; }
+    .toc details ul { margin: 0; }
+  }
+</style>
+<script>
+  import { onPage } from '../../scripts/page.js'
+  onPage(() => {
+    const toc = document.querySelector<HTMLElement>('[data-toc]')
+    if (!toc) return
+    const links = [...toc.querySelectorAll<HTMLAnchorElement>('[data-toc-id]')]
+    const heads = [...new Set(links.map((a) => a.dataset.tocId!))].map((id) => document.getElementById(id)).filter((el): el is HTMLElement => !!el)
+    // Active heading: the last one that passed the top of the window.
+    const mark = () => {
+      let id = heads[0]?.id
+      for (const head of heads) if (head.getBoundingClientRect().top <= 130) id = head.id
+      links.forEach((a) => (a.dataset.tocId === id ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current')))
+    }
+    addEventListener('scroll', mark, { passive: true })
+    mark()
+    const details = toc.querySelector('details')!
+    links.forEach((a) => a.addEventListener('click', () => (details.open = false)))
+    return () => removeEventListener('scroll', mark)
+  })
+</script>

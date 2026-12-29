@@ -1,0 +1,70 @@
+---
+/**
+ * The house pattern: the L of the card corners, turned four ways and repeated into a labyrinth of grey
+ * lines, crossed by one green shortcut that leaves through the bottom on the page's column line.
+ * SVG built at build time; the same seed always draws the same.
+ */
+interface Props { seed?: string }
+const { seed = 'timskp' } = Astro.props
+
+// Even number of columns, so the middle of the drawing is a line: the column line of the page.
+const COLS = 14, ROWS = 9, S = 48, MID = COLS / 2
+let state = [...seed].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261)
+const random = () => ((state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 4294967296)
+const pick = (from: number, to: number) => from + Math.floor(random() * (to - from + 1))
+
+// The shortcut: in from the left (or from the top), one turn or two, then straight down the middle.
+const route: [number, number][] = random() < .5
+  ? (() => { const y = pick(2, ROWS - 3); return [[0, y], [MID, y], [MID, ROWS]] })()
+  : (() => { const x = pick(1, MID - 3), y = pick(2, ROWS - 3); return [[x, 0], [x, y], [MID, y], [MID, ROWS]] })()
+
+const key = (ax: number, ay: number, bx: number, by: number) => (ax < bx || ay < by ? `${ax},${ay},${bx},${by}` : `${bx},${by},${ax},${ay}`)
+const taken = new Set<string>()
+for (let i = 1; i < route.length; i++) {
+  let [x, y] = route[i - 1]
+  const [tx, ty] = route[i]
+  while (x !== tx || y !== ty) { const nx = x + Math.sign(tx - x), ny = y + Math.sign(ty - y); taken.add(key(x, y, nx, ny)); x = nx; y = ny }
+}
+// A square with its four sides drawn reads as a checked background, so none is ever closed.
+const closes = (edges: Set<string>) => {
+  for (let x = 0; x < COLS; x++) for (let y = 0; y < ROWS; y++) {
+    if ([key(x, y, x + 1, y), key(x, y + 1, x + 1, y + 1), key(x, y, x, y + 1), key(x + 1, y, x + 1, y + 1)].every((e) => edges.has(e))) return true
+  }
+  return false
+}
+const edges = new Set(taken)
+const corners = [] as { d: string; delay: number }[]
+for (let row = 0; row < ROWS; row++) for (let col = 0; col < COLS; col++) {
+  if (random() > .62) continue
+  const turn = pick(0, 3)
+  // The corner of the tile the L turns on, and the two ends of its arms.
+  const cx = col + (turn === 1 || turn === 2 ? 1 : 0), cy = row + (turn > 1 ? 1 : 0)
+  const ex = col + (turn === 1 || turn === 2 ? 0 : 1), ey = row + (turn > 1 ? 0 : 1)
+  const arms = [key(cx, cy, ex, cy), key(cx, cy, cx, ey)]
+  // The frame of the cell and the shortcut itself are never drawn over.
+  if (cx === 0 || cx === COLS || cy === 0 || cy === ROWS || arms.some((a) => taken.has(a))) continue
+  const next = new Set([...edges, ...arms])
+  if (closes(next)) continue
+  arms.forEach((a) => edges.add(a))
+  corners.push({ d: `M${ex * S} ${cy * S}H${cx * S}V${ey * S}`, delay: Math.round(150 + (col / COLS) * 350 + random() * 300) })
+}
+const way = route.map(([x, y], i) => `${i ? 'L' : 'M'}${x * S} ${y * S}`).join('')
+---
+<svg class="corner-maze" viewBox={`0 0 ${COLS * S} ${ROWS * S}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  <g class="maze-lines">{corners.map((c) => <path d={c.d} style={`animation-delay:${c.delay}ms`} />)}</g>
+  <path class="maze-way" d={way} pathLength="1" />
+</svg>
+<style is:global>
+  .corner-maze { display: block; width: 100%; height: 100%; fill: none; stroke-linecap: square; }
+  .corner-maze path { vector-effect: non-scaling-stroke; }
+  .maze-lines path { stroke: var(--color-border-strong); stroke-width: 1px; animation: maze-in 1ms steps(1, end) both; }
+  .maze-way { stroke: var(--color-accent); stroke-width: 2px; }
+  @keyframes maze-in { from { visibility: hidden; } }
+  /* The shortcut is drawn last, once. pathLength makes the whole way one dash. */
+  @media (prefers-reduced-motion: no-preference) {
+    .maze-way { stroke-dasharray: 1; animation: maze-way .7s cubic-bezier(.76, 0, .24, 1) .9s both; }
+    .corner-maze .maze-way { vector-effect: none; stroke-width: 2px; }
+    @keyframes maze-way { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  }
+  @media (prefers-reduced-motion: reduce) { .maze-lines path { animation: none; } }
+</style>

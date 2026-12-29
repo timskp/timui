@@ -1,0 +1,19 @@
+---
+/** The home's tiles: the whole card opens the side panel of the item. */
+import Card from '../Card.astro'
+import ItemIcon from './ItemIcon.astro'
+
+interface Props { items: { title: string; icon: string; sidebar?: string; mark?: ImageMetadata; markAlt?: string }[]; class?: string }
+const { items, class: className = 'cells' } = Astro.props
+---
+<ul class={className}>
+  {items.map((it) => (
+    <li><Card class="cell">
+      <button type="button" class="cell-open" data-side-open={it.sidebar} aria-haspopup="dialog">
+        <span class="cell-icon"><ItemIcon name={it.icon} class="ico" /></span>
+        <span class="cell-name">{it.title}</span>
+        {it.mark && <img class="cell-mark" src={it.mark.src} alt={it.markAlt} />}
+      </button>
+    </Card></li>
+  ))}
+</ul>

@@ -1,0 +1,39 @@
+---
+/**
+ * Wordmarks drifting in a loop, one text colour. Two identical halves slide by exactly one half,
+ * so the loop has no jump.
+ */
+interface Props { brands: { name: string; svg: string }[] }
+const { brands } = Astro.props
+// Each half runs the set twice, so it is wider than any screen.
+const sets = [0, 1, 2, 3]
+---
+<div class="houses">
+  <div class="houses-track">
+    {sets.map((set) => (
+      <ul class:list={['houses-set', set > 0 && 'copy']} aria-hidden={set > 0 ? 'true' : undefined}>
+        {brands.map(({ name, svg }) => <li class="house" role="img" aria-label={name} set:html={svg} />)}
+      </ul>
+    ))}
+  </div>
+</div>
+<style is:global>
+  .houses { overflow: hidden; padding: 1.5rem 0; color: var(--color-fg-muted); }
+  .houses-track { display: flex; width: max-content; animation: houses 60s linear infinite; }
+  .houses-set { display: flex; align-items: center; gap: 4rem; padding-right: 4rem; }
+  /* The x-height is this height divided by 1.458. */
+  .house { display: flex; flex: none; height: 1.625rem; }
+  .house svg { width: auto; height: 100%; }
+  @keyframes houses { to { transform: translateX(-50%); } }
+  @media (hover: hover) { .houses:hover .houses-track { animation-play-state: paused; } }
+  @media (max-width: 40rem) {
+    .houses-set { gap: 2.5rem; padding-right: 2.5rem; }
+    .house { height: 1.25rem; }
+  }
+  /* Without motion the seven stand still, once, wrapped. */
+  @media (prefers-reduced-motion: reduce) {
+    .houses-track { width: auto; }
+    .houses-set { flex: 1; flex-wrap: wrap; justify-content: center; row-gap: 1.25rem; padding: 0 var(--pad); }
+    .houses-set.copy { display: none; }
+  }
+</style>

@@ -1,0 +1,23 @@
+---
+/** Typography of long-form content rendered from Markdown. */
+---
+<div class="article-body"><slot /></div>
+<style is:global>
+  .article-body { font-size: 1rem; line-height: 1.7; color: var(--color-fg-body); overflow-wrap: break-word; }
+  .article-body > :first-child { margin-top: 0; }
+  .article-body > :last-child { margin-bottom: 0; }
+  .article-body :is(h2, h3) { margin: 2.5rem 0 .75rem; font-family: var(--font-display); font-weight: 700; letter-spacing: -.02em; line-height: 1.2; color: var(--color-fg); scroll-margin-top: 2rem; }
+  .article-body h2 { font-size: 1.5rem; }
+  .article-body h3 { font-size: 1.125rem; }
+  .article-body :is(p, ul, ol, pre) { margin: 0 0 1.25rem; }
+  .article-body ul { padding-left: 1.25rem; list-style: square; }
+  .article-body ol { padding-left: 1.25rem; list-style: decimal; }
+  .article-body li { margin-bottom: .375rem; }
+  .article-body li::marker { color: var(--color-accent); }
+  .article-body a { color: var(--color-accent); text-decoration: underline; text-underline-offset: 4px; }
+  .article-body strong { color: var(--color-fg); }
+  .article-body :not(pre) > code { padding: .1rem .3rem; background: var(--color-muted); font-size: .875em; color: var(--color-fg); }
+  .article-body pre { overflow-x: auto; padding: 1rem 1.25rem; border: 1px solid var(--color-border); font-size: .8125rem; line-height: 1.6; }
+  /* Highlighted code keeps its own line breaks (the site has a block `.line` for headings). */
+  .article-body pre .line { display: inline; }
+</style>

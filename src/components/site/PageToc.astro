@@ -1,0 +1,19 @@
+---
+// Table of contents: links to the headings of a long text. Sticks while the text scrolls on wide screens;
+// `--toc-top` sets the distance from the top of the window.
+interface Props { label: string; items: { id: string; text: string }[] }
+const { label, items } = Astro.props
+---
+<nav class="toc" aria-label={label}>
+  <p aria-hidden="true">{label}</p>
+  <ul>{items.map((item) => <li><a href={`#${item.id}`}>{item.text}</a></li>)}</ul>
+</nav>
+
+<style>
+  .toc { position: sticky; top: var(--toc-top, 6rem); }
+  p { margin: 0 0 .75rem; font: 500 .75rem var(--font-mono); text-transform: uppercase; color: var(--color-fg-muted); }
+  ul { margin: 0; padding: 0; list-style: none; }
+  a { display: block; padding: .4rem 0; font-size: .875rem; line-height: 1.4; color: var(--color-fg-body); }
+  a:hover { color: var(--color-accent); }
+  @media (max-width: 48rem) { .toc { position: static; } a { padding: .55rem 0; } }
+</style>

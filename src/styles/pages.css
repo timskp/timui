@@ -1,0 +1,31 @@
+/* Inner pages: the home's continuous grid. A ruled section is a framed column; cells share their borders
+   and never spill out of their section, so no corner is painted over. */
+.sec.ruled { padding-block: 0; border-top: 1px solid var(--color-border); }
+.sec.ruled > .wrap { border-inline: 1px solid var(--color-border); }
+/* Cells: four to a row (.quad), three (.trio) or two (.duo). Each child is one cell, usually a timui Card. */
+.quad, .trio, .duo { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; padding: 1px 0 0 1px; list-style: none; }
+.trio { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.duo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.quad > *, .trio > *, .duo > * { display: grid; min-width: 0; margin: -1px 0 0 -1px; }
+.sec.ruled .frame::before, .sec.ruled .frame::after { z-index: 2; }
+.sec.ruled .frame:is(:hover, :focus-visible, :focus-within) { z-index: 3; }
+/* A padded area inside a ruled section, with no frame of its own. Not named "block": that is a Tailwind class. */
+.padded { padding: clamp(2rem, 4vw, 3rem) var(--pad); }
+/* A short last row is filled by stretching its cells, never leaving a hole. */
+@media (min-width: 64.0625rem) {
+  .quad > :nth-child(4n + 1):last-child { grid-column: span 4; }
+  .quad > :nth-child(4n + 1):nth-last-child(2), .quad > :nth-child(4n + 2):last-child, .quad > :nth-child(4n + 3):last-child { grid-column: span 2; }
+}
+@media (max-width: 64rem) { .quad, .trio { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 36rem) { .quad, .trio, .duo { grid-template-columns: minmax(0, 1fr); } }
+
+/* The trail of the inner head. */
+.trail { display: flex; flex-wrap: wrap; gap: .25rem .6rem; margin: 0; padding: 0; list-style: none; font: 500 .75rem var(--font-mono); text-transform: uppercase; color: var(--color-fg-muted); }
+.trail li + li::before { content: '/'; margin-right: .6rem; color: var(--color-fg-subtle, var(--color-fg-muted)); }
+.trail a:hover { color: var(--color-accent); }
+
+/* Search and filters. */
+.finder { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; padding: 1.25rem var(--pad); }
+.finder > :first-child { flex: 1 1 16rem; max-width: 28rem; }
+.finder-none { margin: 0; padding: 3rem var(--pad); color: var(--color-fg-muted); }
+[data-find][hidden], [data-find-group][hidden], .finder-none[hidden] { display: none !important; }
