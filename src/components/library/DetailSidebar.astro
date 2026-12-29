@@ -10,6 +10,8 @@ import ToolLogo from './ToolLogo.astro'
 interface Props { customLogo?: boolean; name?: string; logoSrc?: string; logoSize?: 'md' | 'lg'; actions?: any[]; ads?: any[]; toc?: { id: string; label: string }[]; tocLabel: string }
 const { customLogo = false, name, logoSrc, logoSize = 'lg', actions = [], ads = [], toc = [], tocLabel } = Astro.props
 
+const partner = actions.find((action) => action.partner && /^https?:/.test(action.href ?? ''))?.partner
+
 const variants = {
   primary: 'h-10 bg-primary px-4 font-medium uppercase tracking-wider text-primary-fg hover:bg-primary-hover',
   muted: 'h-9 border border-input bg-muted px-3 text-accent hover:border-accent',
@@ -23,6 +25,7 @@ const variants = {
     <div class="flex items-center gap-3">
       {customLogo ? <slot name="logo" /> : <ToolLogo name={name} src={logoSrc} size={logoSize} />}
       <p class="min-w-0 truncate text-sm font-semibold text-fg">{name}</p>
+      {partner && <PartnerNote {...partner} variant="end" />}
     </div>
     {actions.length > 0 && (
       <div class="mt-4 flex flex-col gap-2">
@@ -30,7 +33,7 @@ const variants = {
           const external = /^https?:/.test(action.href ?? '')
           const Tag = action.href ? 'a' : 'button'
           return (
-            <PartnerNote {...(external ? action.partner : undefined)}>
+            <>
               <Tag
                 type={action.href ? undefined : 'button'}
                 href={action.href}
@@ -43,7 +46,7 @@ const variants = {
                 <span>{action.label}</span>
                 <ArrowIcon direction={external ? 'up-right' : 'right'} class="size-3.5" />
               </Tag>
-            </PartnerNote>
+            </>
           )
         })}
       </div>
