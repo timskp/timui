@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.20.1
+- The affiliate icon sits faint just above the button it marks and takes no room (`library/PartnerNote` wraps the button); `Tooltip` takes `align="end"`.
+
 ## 0.20.0
 - `library/PartnerNote` is back as a small gray info icon with a tooltip (new `info` icon in `Icon`).
 - One style base for every site: `styles/index.css` (tokens, base, prose, utilities). `styles/kit.css`, the second base only timskp.com loaded (its own reset, focus and type scale), is gone, with `styles/components.css` and `styles/finder.css`.
