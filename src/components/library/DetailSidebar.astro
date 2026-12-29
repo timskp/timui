@@ -3,6 +3,7 @@
  * Shared sidebar for any item that links out: sticky card (logo, name, buttons),
  * sponsor ad right below, the "On this page" index, then the slot (specs, related items).
  */
+import PartnerNote from './PartnerNote.astro'
 import ArrowIcon from '../ArrowIcon.astro'
 import TableOfContents from '../site/TableOfContents.astro'
 import ToolLogo from './ToolLogo.astro'
@@ -42,6 +43,7 @@ const variants = {
                 <span>{action.label}</span>
                 <ArrowIcon direction={external ? 'up-right' : 'right'} class="size-3.5" />
               </Tag>
+              {external && action.partner && <PartnerNote {...action.partner} />}
             </>
           )
         })}

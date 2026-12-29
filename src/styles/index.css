@@ -1,4 +1,7 @@
-/* Everything except fonts and tailwind.css. Import fonts.css yourself if you serve the font files. */
+/* The one style base of every site: tokens, element defaults, long text and utilities.
+   Fonts and tailwind.css apart. Import fonts.css yourself if you serve the font files. */
 @import './tokens.css';
 @import './base.css';
+@import './prose.css';
+@import './cells.css';
 @import './utilities.css';

@@ -1,0 +1,8 @@
+---
+/** Row of colors, decorative. */
+interface Props { colors: string[]; class?: string }
+const { colors, class: className } = Astro.props
+---
+<div class:list={['flex h-6', className]} aria-hidden="true">
+  {colors.map((color) => <span class="flex-1" style={{ backgroundColor: color }} />)}
+</div>

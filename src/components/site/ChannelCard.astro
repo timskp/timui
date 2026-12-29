@@ -2,19 +2,13 @@
 // A way to reach someone, as one linked timui Card: icon (slot "icon"), name and address or handle.
 import ArrowIcon from '../ArrowIcon.astro'
 import Card from '../Card.astro'
+import { CARD_TITLE, CARD_TITLE_HOVER } from '../../lib/type'
 
 interface Props { href: string; title: string; meta: string; external?: boolean }
 const { href, title, meta, external = false } = Astro.props
 ---
-<Card href={href} {...(external ? { target: '_blank', rel: 'me noopener' } : {})}>
-  <span class="channel-top"><slot name="icon" /><ArrowIcon direction="up-right" /></span>
-  <span class="channel-title">{title}</span>
-  <span class="channel-meta">{meta}</span>
+<Card href={href} class="group" {...(external ? { target: '_blank', rel: 'me noopener' } : {})}>
+  <span class="flex min-h-6 items-center justify-between text-fg"><slot name="icon" /><ArrowIcon direction="up-right" class="ml-auto size-4" /></span>
+  <span class:list={[CARD_TITLE, CARD_TITLE_HOVER]}>{title}</span>
+  <span class="font-mono text-small text-fg-muted wrap-anywhere">{meta}</span>
 </Card>
-
-<style>
-  .channel-top { display: flex; align-items: center; justify-content: space-between; min-height: 1.5rem; color: var(--color-fg); }
-  .channel-top > :global(:last-child) { margin-left: auto; }
-  .channel-title { font: 700 1.125rem/1.25 var(--font-display); letter-spacing: -.025em; color: var(--color-fg); }
-  .channel-meta { font: 500 .8125rem var(--font-mono); color: var(--color-fg-muted); overflow-wrap: anywhere; }
-</style>

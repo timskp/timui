@@ -10,7 +10,8 @@
     color: var(--color-fg);
     font-family: var(--font-sans);
     color-scheme: dark;
-    scroll-behavior: smooth;
+    /* Never smooth on its own: it also animated the scroll position restored on page changes. */
+    scroll-behavior: auto;
     scrollbar-gutter: stable; /* same left/right space with or without a scrollbar */
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -182,8 +183,8 @@ textarea:-webkit-autofill {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  a, button, [role='option'], [role='button'], summary, input, textarea, select,
-  .tk-faq-panel, .tk-collapse, .tk-menu,
+  a, button, [role='option'], [role='button'], summary, input, textarea, select, a svg, button svg,
+  .faq-panel, .faq-icon-plus, .faq-icon-minus, .tk-faq-panel, .tk-collapse, .tk-menu,
   .frame, .frame::before, .frame::after, .tick-card, .tick-card::before, .tick-card::after,
   html.theme-transitioning {
     transition: none !important;
@@ -239,3 +240,51 @@ input[type='search']::-webkit-search-decoration { -webkit-appearance: none; appe
 .tk-dialog[data-sheet][data-closing] { animation-name: tk-sheet-out; }
 @keyframes tk-sheet-in { from { transform: translateY(100%); } }
 @keyframes tk-sheet-out { to { transform: translateY(100%); } }
+
+/* Smooth FAQ accordion (grid-template-rows animation) */
+.faq-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 220ms ease;
+}
+
+.faq-panel[data-open='true'] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.faq-panel-inner {
+  overflow: hidden;
+}
+
+.faq-icon-plus,
+.faq-icon-minus {
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms ease;
+}
+
+.faq-trigger[aria-expanded='true'] .faq-icon-plus {
+  opacity: 0;
+  transform: rotate(90deg) scale(0.75);
+}
+
+.faq-trigger[aria-expanded='false'] .faq-icon-minus {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.75);
+}
+
+/* Touch screens: feel like an app. */
+@media (pointer: coarse) {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* Below 16px, iOS zooms the page into a focused field. */
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  textarea {
+    font-size: 16px;
+  }
+}

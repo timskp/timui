@@ -26,9 +26,8 @@ function reveal() {
   })
   ScrollTrigger.batch('[data-reveal]', { start: 'top 94%', once: true, onEnter: (items) => gsap.fromTo(items, { opacity: 0, y: 32 }, { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out', stagger: 0.1, overwrite: true, clearProps: 'transform' }) })
   document.querySelectorAll('[data-stagger]').forEach((el) => gsap.from(el.children, { opacity: 0, scale: 0.92, duration: 0.5, ease: 'power2.out', stagger: { amount: 0.6, from: 'random' }, scrollTrigger: { trigger: el, start: 'top 85%', once: true } }))
-  // Images open like a shutter and drift slower than the page.
+  // Images open like a shutter.
   document.querySelectorAll('[data-clip]').forEach((el) => gsap.fromTo(el, { clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0% 0 0 0)', duration: 1.1, ease: 'power4.inOut', scrollTrigger: { trigger: el, start: 'top 85%', once: true } }))
-  document.querySelectorAll('[data-parallax] .cover').forEach((img) => gsap.fromTo(img, { yPercent: -5 }, { yPercent: 5, ease: 'none', scrollTrigger: { trigger: img.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } }))
   document.querySelectorAll('[data-scrub]').forEach((el) => gsap.fromTo(el.children, { opacity: 0.25 }, { opacity: 1, ease: 'none', stagger: 0.1, scrollTrigger: { trigger: el, start: 'top 85%', end: 'center 50%', scrub: true } }))
 }
 

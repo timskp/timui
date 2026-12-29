@@ -1,0 +1,16 @@
+---
+/** Short list between lines: icon and name. With `sidebar`, the row opens that entry of the side panel. */
+import ItemIcon from './ItemIcon.astro'
+interface Props { items: { text: string; icon: string; sidebar?: string }[] }
+const { items } = Astro.props
+const row = 'flex w-full items-center gap-3 py-2.5 text-left'
+---
+<ul class="w-full border-t border-border text-sm text-fg-body">
+  {items.map((item) => (
+    <li class="border-b border-border">
+      {item.sidebar
+        ? <button type="button" class:list={[row, 'cursor-pointer hover:text-accent']} data-side-open={item.sidebar} aria-haspopup="dialog"><ItemIcon name={item.icon} /><span>{item.text}</span></button>
+        : <span class={row}><ItemIcon name={item.icon} />{item.text}</span>}
+    </li>
+  ))}
+</ul>

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.20.0
+- `library/PartnerNote` is back as a small gray info icon with a tooltip (new `info` icon in `Icon`).
+- One style base for every site: `styles/index.css` (tokens, base, prose, utilities). `styles/kit.css`, the second base only timskp.com loaded (its own reset, focus and type scale), is gone, with `styles/components.css` and `styles/finder.css`.
+- New `styles/layout.css` (generic `tk-*` layout classes, in `@layer components`) and `lib/type.ts` (title and text classes).
+- New `CellGrid`, `site/SocialCard`, `site/PhotoCard`, `site/ItemRows`, `site/ProjectLogo`, `site/PanelStack`, `site/Panel` and `lib/theme`. `fonts.css` also declares Kode Mono. `Card` takes `flush` and `interactive`; `Button` takes `fill`.
+- Lines between touching cells live in one place, `styles/cells.css`, always above the content of the cells; a picture at the top of a cell stays 3px off its line.
+- `site/ShareLinks` is icon buttons with tooltips; `SocialIcon` has LinkedIn.
+- `lib/library` and the library pieces `DataTable`, `ColorSwatch`, `ColorStrip`, `TypeSample`, `TokenSample`, `SampleImage`, `BannerGlow`, `CookiePrefsButton`. `fonts.css` uses `font-display: block`.
+- `.prose` replaced by `.prose-timlib`. `TableOfContents` no longer has the `sticky` variant.
+- The mascot shows keyboard focus.
+
 ## 0.19.1
 - Removed `library/PartnerNote`: the sites show no affiliate-link mark.
 

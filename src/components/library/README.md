@@ -13,6 +13,7 @@ Importe de `@timskp/timui/components/library/<Nome>.astro`. Textos e dados chega
 | `ListingAd` | Ad card inside a listing: one piece in three shapes, matching the cards around it. tall sits in the picture gallery, medium beside the tool-like cards, compact beside the library cards and row beside the alternatives. The logo sits where the neighbours have theirs. |
 | `ListingGrid` | The listing toolbar: search, filters, sort, type tabs and "load more". |
 | `MobileNav` | Phones and tablets: a bottom bar with the main sections and search, and a "More" sheet with the rest. |
+| `PartnerNote` | Discreet affiliate icon next to an outbound partner link, with a tooltip. |
 | `PromptCard` | The only card for prompts, wherever they are listed. Image prompts are a vertical picture; UI prompts get an interface preview on top of the text. |
 | `PromptCopyScript` | Copies a prompt ([data-copy-prompt]). |
 | `PromptTabs` | Tabs of the prompt page; each panel is the slot named after its tab. |
@@ -28,3 +29,14 @@ Importe de `@timskp/timui/components/library/<Nome>.astro`. Textos e dados chega
 | `ToolLogo` | Framed logo, picture or initials of an item. |
 
 `components/Tabs.astro` is the one row of tabs, used by the filters and the prompt tabs.
+
+## Small pieces
+
+| Component | What it is for |
+|---|---|
+| `DataTable` | Comparison table |
+| `ColorSwatch`, `ColorStrip`, `TypeSample`, `TokenSample`, `SampleImage` | Samples of a design system |
+| `BannerGlow` | Background of a banner without a picture |
+| `CookiePrefsButton` | Reopens the cookie preferences |
+
+Class lists of the pages (grids, banner, cover) are in `lib/library.ts`.

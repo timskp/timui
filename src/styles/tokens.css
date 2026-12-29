@@ -70,6 +70,8 @@
 :root {
   --radius: 0; /* the brand is square-cornered */
   --gutter: 1.5rem; /* left/right page padding: header, body and footer all use it */
+  --page-margin: clamp(0.75rem, 2.5vw, 2rem); /* space around a framed column (layout.css) */
+  --cell-padding: 1.5rem; /* inside of a cell; the same as Card, so texts line up */
   --header-height: 3.5rem;
   --tab-bar-height: 4rem; /* phone bottom navigation (TabBar) */
   --sidebar-width: 15rem;

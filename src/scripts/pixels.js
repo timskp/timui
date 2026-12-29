@@ -14,7 +14,7 @@ const ORDERS = [
 onPage(() => {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return
   // The hero and the pinned projects keep their own movement.
-  const sections = [...document.querySelectorAll('main > section:not(.hero):not(#projects)')]
+  const sections = [...document.querySelectorAll('main > section:not(.tk-stage):not(:has(.tk-scenes))')]
   const waiting = new Map()
   const seen = new IntersectionObserver((entries) => entries.forEach(({ isIntersecting, target }) => {
     if (!isIntersecting) return

@@ -9,3 +9,43 @@ import Logo from './TimskpLogo.astro'
     <Logo variant="symbol" class="preload-mark fill" />
   </div>
 </div>
+<style is:global>
+  html.preloading { scrollbar-gutter: auto; }
+  .preload { display: none; }
+  .preloading .preload { display: flex; align-items: center; justify-content: center; position: fixed; inset: 0; z-index: 90; }
+  .preload-bg { position: absolute; inset: 0; background: var(--color-bg); }
+  /* Preloader: the symbol whole, on the page's colour; it leaves for the mascot's corner. */
+  .preload-symbol { position: relative; width: 8rem; animation: preload-in .2s ease-out both; }
+  .preload-mark { display: block; width: 100%; height: auto; }
+  .preload-mark.dim { filter: grayscale(1); opacity: .22; }
+  .preload-mark.fill { position: absolute; inset: 0; clip-path: inset(100% 0 0 0); }
+  @keyframes preload-in { from { opacity: 0; } }
+  /* Leaving: the screen of pixels takes the background's place; the logo stays whole above it and fades. */
+  .preload.leaving { display: flex; align-items: center; justify-content: center; position: fixed; inset: 0; z-index: 101; pointer-events: none; }
+  .preload.leaving .preload-bg { display: none; }
+  .preload.leaving .preload-symbol { opacity: 0; transition: opacity .18s ease .12s; }
+  html.turning body::after { content: ''; position: fixed; inset: 0; z-index: 38; background: var(--color-bg); }
+
+  /* Pixels: one look for the section entrances, the preloader and the page changes. */
+  .pixels { display: grid; grid-template-columns: repeat(var(--cols), 1fr); grid-template-rows: repeat(var(--rows), 1fr); overflow: hidden; pointer-events: none; }
+  .pixel-layer { position: absolute; inset: 0; z-index: 4; }
+  .pixel-screen { position: fixed; inset: 0; z-index: 38; }
+  .preload ~ .pixel-screen.arrival { z-index: 100; }
+  .pixels i { background: var(--color-bg); outline: 1px solid var(--color-bg); }
+  .tk-surface > .pixels i { background: var(--color-surface); outline-color: var(--color-surface); }
+  .pixels i.soft { --flash: var(--color-primary-soft); }
+  .pixels i.solid { --flash: var(--color-primary); }
+  .pixels.in i { opacity: 0; }
+  .pixels.go i { animation: pixel-out var(--step) steps(1, end) forwards; }
+  .pixels.out.go i:is(.soft, .solid) { animation-name: pixel-flash; }
+  .pixels.in.go i { animation-name: pixel-in; }
+  @keyframes pixel-out { to { opacity: 0; } }
+  @keyframes pixel-flash { 1% { background: var(--flash); outline-color: var(--flash); opacity: 1; } 100% { background: var(--flash); outline-color: var(--flash); opacity: 0; } }
+  @keyframes pixel-in { 1% { opacity: 1; background: var(--flash, var(--color-bg)); outline-color: var(--flash, var(--color-bg)); } 100% { opacity: 1; } }
+  html.preloading body > :not(.preload, .pixel-screen, header, main, footer, script) { visibility: hidden !important; }
+
+  /* Page changes have no fade of their own: the pixels are the transition. Only while the router is
+     moving, so the theme keeps its cross-fade. */
+  html[data-astro-transition]::view-transition-old(root) { animation: none; opacity: 0; }
+  html[data-astro-transition]::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+</style>

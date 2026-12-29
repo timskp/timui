@@ -1,6 +1,7 @@
-# timui
+> **REGRA ABSOLUTA, nunca pode ser quebrada: todo estilo é criado primeiro no timui e só depois levado para o projeto que estiver sendo trabalhado.**
+> O timui guarda só componentes e estilos, nunca seções inteiras. Nenhum projeto cria estilo nem componente próprio: faltou, crie no timui e importe. A seção de página (marcação, conteúdo, dados) fica no projeto, montada com o que vem do timui.
 
-O timui é o design system dos sites: guarda só componentes (botão, campo, card, FAQ, menu, busca e afins). Falta um componente? Crie no timui e importe; nenhum site tem componente próprio. Seção inteira de página (hero, CTA, blocos da home) fica no site dela, em `src/`, montada com os componentes do timui; se se repete no mesmo site, é uma só.
+# timui
 
 Peças: `src/components/` (base), `src/components/site/README.md` (site principal), `src/components/library/README.md` (timlib).
 

@@ -1,0 +1,6 @@
+---
+/** Wordmark of a project, in its brand greens; darker on the light theme, as the brand tokens are. */
+interface Props { image: ImageMetadata; name: string; class?: string }
+const { image, name, class: className = 'h-6.5' } = Astro.props
+---
+<img src={image.src} alt={name} width={image.width} height={image.height} class:list={['w-auto in-data-[theme=light]:brightness-[.62]', className]} />

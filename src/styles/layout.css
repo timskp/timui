@@ -1,0 +1,163 @@
+/*
+ * Layout of framed pages: a column between two lines, cut into cells that share their borders.
+ * Only position, size and dividing lines live here. Text comes from lib/type.ts and everything a
+ * component looks like comes from the component; nothing here may restyle one.
+ * Same layer as .frame, so Tailwind utilities (and therefore the components) always win.
+ */
+@layer components {
+  /* A band of the page, the framed column inside it and a padded area. */
+  .tk-section { position: relative; padding-inline: var(--page-margin); border-top: 1px solid var(--color-border); }
+  /* Under a row of cells: their bottom border is already the line. */
+  .tk-section-flush { border-top: 0; }
+  .tk-surface { --cell-gap: var(--color-surface); background: var(--color-surface); }
+  .tk-column { position: relative; border-left: 1px solid var(--color-border); }
+  /* The right line lies inside, where the last cell of a row draws its own: one line, not two. */
+  .tk-column::after { content: ''; position: absolute; inset: 0 0 0 auto; width: 1px; background: var(--color-border); pointer-events: none; }
+  .tk-padded { padding: clamp(2rem, 4vw, 3rem) var(--cell-padding); }
+  .tk-line-top { border-top: 1px solid var(--color-border); }
+
+  /* Words in a cell: badge, title and text, one under the other. */
+  .tk-words { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1rem; padding: 2.5rem var(--cell-padding); }
+
+  /* Two halves: words and a form, a picture and its text. */
+  .tk-halves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Heading over the first column and a half, text at the right. */
+  .tk-heading { display: grid; grid-template-columns: 1.4fr 1fr; align-items: end; gap: var(--cell-padding); padding: 2rem var(--cell-padding); }
+
+  /* A line of words over three columns and the action in the fourth. */
+  .tk-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: stretch; }
+  .tk-bar > :first-child { grid-column: 1 / 4; }
+
+  /* Title at the left, text at the right, cells from the second column on. */
+  .tk-intro { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tk-intro > :nth-child(1) { grid-column: 1 / 3; justify-content: flex-start; }
+  .tk-intro > :nth-child(2) { grid-column: 3 / 5; border-left: 1px solid var(--color-border); }
+  .tk-intro > :nth-child(3) { grid-column: 2 / 5; border-top: 1px solid var(--color-border); }
+
+  /* Words in the first column, then three that step down. */
+  .tk-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tk-steps > :first-child { justify-content: flex-end; }
+  .tk-step { display: grid; grid-template-rows: auto 1fr; min-width: 0; margin-left: -1px; border-left: 1px solid var(--color-border); }
+  .tk-step::before { content: ''; height: 0; }
+  .tk-step:nth-child(3)::before { height: 4rem; }
+  .tk-step:nth-child(4)::before { height: 8rem; }
+
+  /* Tiles that fill a four-column grid around a heading two columns wide. */
+  .tk-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tk-tiles > :first-child { grid-column: 3 / 5; grid-row: 1; }
+
+  /* A picture against the lines beside stacked cells. */
+  .tk-picture { position: relative; min-height: 26rem; border-right: 1px solid var(--color-border); background: var(--color-muted); }
+  .tk-picture img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .tk-stacked { display: flex; min-width: 0; flex-direction: column; justify-content: space-between; }
+
+  /* Long text beside a narrow column: index at the left, or related entries at the right. */
+  .tk-with-index { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); }
+  .tk-with-index > aside { border-right: 1px solid var(--color-border); }
+  .tk-with-related { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); }
+  .tk-with-related > aside { border-left: 1px solid var(--color-border); }
+  .tk-sticky { position: sticky; top: 1rem; max-height: calc(100svh - 2rem); overflow-y: auto; }
+  .tk-measure > * { max-width: 44rem; margin-inline: auto; }
+
+  /* Head of an inner page: words, a tinted cell under them and a drawing at the right. */
+  .tk-page-head { display: grid; height: 26rem; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr) auto; }
+  .tk-page-head > :nth-child(1) { display: flex; min-width: 0; flex-direction: column; justify-content: space-between; gap: 1.5rem; padding: 1.5rem var(--cell-padding) 2rem; background: var(--color-surface); }
+  .tk-page-head > :nth-child(2) { display: flex; min-height: 7.5rem; align-items: center; grid-row: 2; padding: 1.5rem var(--cell-padding); border-top: 1px solid var(--color-border); background: var(--color-primary-soft); }
+  .tk-page-head > :nth-child(3) { min-width: 0; min-height: 0; grid-row: 1 / 3; grid-column: 2; overflow: hidden; border-left: 1px solid var(--color-border); }
+
+  /* First screen: words over a picture standing on the base, a strip below. */
+  .tk-stage { position: relative; padding: var(--page-margin); }
+  .tk-stage-frame { display: grid; min-height: max(36rem, calc(100svh - var(--page-margin) * 2)); grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr auto; border: 1px solid var(--color-border); }
+  .tk-stage-frame > :last-child { border-top: 1px solid var(--color-border); }
+  .tk-stage-scene { position: relative; display: flex; flex-direction: column; }
+  .tk-stage-words { position: relative; z-index: 1; display: flex; width: min(32rem, 100%); flex-direction: column; align-items: flex-start; gap: 1.25rem; padding: clamp(2rem, 8vh, 5rem) var(--cell-padding) var(--cell-padding); }
+  .tk-stage-art { position: absolute; inset: 0; pointer-events: none; }
+  .tk-stage-art img { width: 100%; height: 100%; object-fit: cover; object-position: center bottom; }
+
+  /* Words over a photograph that is dark in both themes (add class "theme-dark"). */
+  .tk-photo { position: relative; display: flex; min-height: clamp(30rem, 52vw, 48rem); align-items: center; padding: clamp(2rem, 5vw, 4rem) calc(var(--page-margin) + var(--cell-padding)); overflow: hidden; background: var(--color-bg); color: var(--color-fg); }
+  /* Anchored to the top so a wide window never cuts the head. */
+  /* Over the picture, dark in both themes, everything takes the dark theme's own tokens (tokens.css); below 60rem it sits on the page's theme. */
+  @media (min-width: 60.0625rem) {
+    .tk-photo { --color-bg: #0a0a0a; --color-fg: #fafafa; --color-fg-body: #fafafa; --color-fg-muted: #a3a3a3; --color-border-strong: #2e2e2e; --color-input: #2e2e2e; --color-accent: #00cc77; --color-primary: #00663c; --color-primary-hover: #00804c; --color-primary-fg: #f5fffb; }
+  }
+  .tk-photo > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: right top; }
+  .tk-photo > div { position: relative; z-index: 1; display: grid; width: min(100%, 26rem, 31vw); justify-items: start; gap: 1rem; }
+
+  /* Panels: a picture and its words, stacked as the page scrolls. */
+  .tk-panels { display: grid; grid-auto-rows: 1fr; gap: 1.5rem; padding-bottom: clamp(3rem, 5vw, 4.5rem); }
+  .tk-panel { display: grid; min-height: 34rem; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); border: 1px solid var(--color-border-strong); background: var(--color-card); scroll-margin-top: 5rem; }
+  /* The corner marks stay above the picture. */
+  :is(.tk-panel, .tk-stage-frame)::before, :is(.tk-panel, .tk-stage-frame)::after { z-index: 2; }
+  .tk-panel-art { position: relative; min-height: 0; background: var(--color-muted); }
+  .tk-panel-art > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: left top; }
+  .tk-panel-art[data-tall] > img { object-position: center 30%; }
+  /* Two screens layered, one app behind and the other in front. */
+  .tk-panel-art[data-pair] { overflow: hidden; background: var(--color-primary-soft); }
+  .tk-panel-art[data-pair] > img { inset: 6% auto auto 6%; width: 76%; height: auto; border: 1px solid var(--color-border-strong); }
+  .tk-panel-art[data-pair] > img:last-of-type { inset: auto 5% 6% auto; width: 62%; }
+  /* The picture opens what the button opens; the button serves the keyboard. */
+  .tk-panel-art > button { position: absolute; inset: 0; cursor: pointer; }
+  .tk-panel-words { display: flex; flex-direction: column; align-items: flex-start; gap: 1.25rem; padding: var(--cell-padding); }
+  .tk-panel-action { margin-top: auto; }
+  @media (min-width: 64rem) and (min-height: 44rem) { .tk-panel { position: sticky; top: calc(5rem + var(--i) * 1rem); } }
+
+  @media (max-width: 63.99rem) {
+    .tk-heading, .tk-panel, .tk-bar, .tk-intro, .tk-page-head { grid-template-columns: minmax(0, 1fr); }
+    .tk-bar > :first-child, .tk-intro > :nth-child(n) { grid-column: auto; border-left: 0; }
+    .tk-bar > :first-child { padding-bottom: 1rem; }
+    .tk-bar-action { justify-self: start; margin: 0 var(--cell-padding) 2rem; }
+    .tk-steps, .tk-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tk-step { grid-template-rows: auto; }
+    .tk-step::before { display: none; }
+    .tk-tiles > :first-child { grid-column: 1 / -1; }
+    .tk-follow { grid-template-columns: minmax(0, 1fr); }
+    .tk-follow > .tk-picture { min-height: 0; aspect-ratio: 4 / 3; border-right: 0; border-bottom: 1px solid var(--color-border); }
+    .tk-page-head { height: auto; grid-template-rows: auto; }
+    .tk-page-head > :nth-child(n) { grid-row: auto; grid-column: auto; }
+    .tk-page-head > :nth-child(1) { min-height: 13rem; }
+    .tk-page-head > :nth-child(3) { aspect-ratio: 16 / 9; border-top: 1px solid var(--color-border); border-left: 0; }
+    .tk-panel { min-height: 0; grid-template-rows: auto 1fr; }
+    .tk-panel-art { aspect-ratio: 16 / 10; }
+  }
+  /* The picture first, cropped around the face and the window, then the words. */
+  @media (max-width: 60rem) {
+    .tk-photo { display: block; min-height: 0; padding: 0; }
+    .tk-photo > img { position: static; height: auto; max-height: 34rem; aspect-ratio: 11 / 10; object-position: 96% top; }
+    .tk-photo > div { width: 100%; max-width: 32rem; padding: 2rem calc(var(--page-margin) + var(--cell-padding)) 3rem; }
+    .tk-with-index { grid-template-columns: minmax(0, 1fr); }
+    .tk-with-index > aside, .tk-sticky { display: contents; }
+    .tk-with-index > article { order: 1; }
+    .tk-with-index .share { order: 2; border-top: 1px solid var(--color-border); }
+  }
+  /* The words first, then the picture in its own room. */
+  @media (max-width: 50rem) {
+    .tk-stage-art { position: relative; min-height: 18rem; flex: 1; }
+    .tk-stage-art img { position: absolute; inset: 0; object-position: 70% bottom; }
+  }
+  @media (max-width: 48rem) {
+    .tk-halves:not(.tk-follow), .tk-with-related { grid-template-columns: minmax(0, 1fr); }
+    .tk-with-related > aside { border-top: 1px solid var(--color-border); border-left: 0; }
+  }
+  @media (max-width: 36rem) { .tk-steps { grid-template-columns: minmax(0, 1fr); } }
+}
+
+/*
+ * Scroll scenes, only with html.flow (wide, tall enough, motion allowed; the site's script sets it):
+ * the stage stays while the page rises over it, and the panels take the screen one at a time.
+ */
+html.flow main > .tk-stage { position: sticky; top: 0; z-index: 0; }
+/* Sections only: the side panel's dialog is a sibling too and must stay fixed and see-through. */
+html.flow main > .tk-stage ~ :not(dialog, script) { position: relative; z-index: 1; }
+/* The line of a cell in use at the end of a section stays above the next section. */
+html.flow main > .tk-stage ~ .tk-section:is(:hover, :focus-within) { z-index: 2; }
+html.flow main > .tk-stage ~ :not(.tk-surface, .tk-photo, dialog, script) { background-color: var(--color-bg); }
+html.flow .tk-stage-art { overflow: hidden; }
+/* The line fades by opacity of the theme colour, so it never passes through a stronger shade. */
+html.flow .tk-stage-frame { border-color: color-mix(in srgb, var(--color-border) calc(var(--stage-line, 100) * 1%), transparent); }
+html.flow .tk-scenes { height: calc(var(--n) * 100svh); margin-inline: calc(var(--page-margin) * -1 - 1px); }
+html.flow .tk-panels { position: sticky; top: 0; display: block; height: 100svh; padding: 0; overflow: hidden; }
+html.flow .tk-panel { position: absolute; inset: 0; min-height: 0; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); border: 0; }
+html.flow .tk-panel-art { overflow: hidden; }
+html.flow .tk-panel-words { justify-content: center; padding: clamp(2rem, 4vw, 4rem); }
+html.flow .tk-panel-action { margin-top: 0; }

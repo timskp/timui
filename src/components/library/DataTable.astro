@@ -1,0 +1,13 @@
+---
+/** Comparison table. Rows go in the default slot as `<tr>`. */
+interface Props { columns: string[] }
+const { columns } = Astro.props
+---
+<table class="w-full border-collapse text-left text-sm">
+  <thead>
+    <tr class="border-b border-border bg-surface font-mono text-2xs uppercase tracking-widest text-fg-muted">
+      {columns.map((column, i) => <th class:list={['py-3.5 font-medium', i === 0 || i === columns.length - 1 ? 'px-5' : 'px-4']}>{column}</th>)}
+    </tr>
+  </thead>
+  <tbody class="divide-y divide-border/70"><slot /></tbody>
+</table>

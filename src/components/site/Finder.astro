@@ -5,16 +5,20 @@
  */
 import SearchInput from '../SearchInput.astro'
 import FilterTabs from './FilterTabs.astro'
-import '../../styles/finder.css'
 
-interface Props { list: string; label: string; none: string; clear?: string; tags?: { value: string; label: string }[]; all?: string }
-const { list, label, none, clear, tags = [], all = '' } = Astro.props
+interface Props { list: string; label: string; none: string; clear?: string; tags?: { value: string; label: string }[]; all?: string; class?: string }
+const { list, label, none, clear, tags = [], all = '', class: className } = Astro.props
 ---
-<div class="finder" data-finder={list}>
-  <SearchInput id={`${list}-search`} label={label} placeholder={label} clearLabel={clear} spellcheck="false" />
+<div class:list={['flex flex-wrap items-center gap-3 px-(--cell-padding) py-5', className]} data-finder={list}>
+  <SearchInput class="max-w-md flex-[1_1_16rem]" id={`${list}-search`} label={label} placeholder={label} clearLabel={clear} spellcheck="false" />
   {tags.length > 0 && <FilterTabs items={[{ value: '', label: all }, ...tags]} />}
 </div>
-<p class="finder-none" role="status" data-finder-none={list} hidden>{none}</p>
+<p class="px-(--cell-padding) py-12 text-sm text-fg-muted" role="status" data-finder-none={list} hidden>{none}</p>
+
+<style is:global>
+  /* What the search leaves out, whatever its own display is. */
+  [data-find][hidden], [data-find-group][hidden] { display: none !important; }
+</style>
 
 <script>
   import { onPage } from '../../scripts/page.js'

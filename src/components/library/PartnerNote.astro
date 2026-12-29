@@ -1,0 +1,12 @@
+---
+/** Discreet affiliate mark next to an outbound partner link: a small gray icon, explained on hover and focus. */
+import Icon from '../Icon.astro'
+import Tooltip from '../Tooltip.astro'
+interface Props { href: string; label: string; class?: string }
+const { href, label, class: className } = Astro.props
+---
+<Tooltip text={label} class:list={['self-center', className]}>
+  <a href={href} aria-label={label} class="inline-flex size-8 items-center justify-center text-fg-muted opacity-70 transition hover:text-fg hover:opacity-100 focus-visible:opacity-100">
+    <Icon name="info" class="size-3.5" />
+  </a>
+</Tooltip>

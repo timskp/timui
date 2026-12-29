@@ -10,12 +10,13 @@ Import: `@timskp/timui/components/site/<Name>.astro`. Texts and data come in as 
 |---|---|
 | `SiteFooter`, `MenuDock`, `LanguageSwitcher` | Footer and menu |
 | `BootScript`, `Preloader`, `Mascot`, `Tracking` | Before first paint, arrival, corner mascot, analytics |
-| `CornerMaze`, `LogoLoop`, `WordTitle`, `ItemIcon`, `TimskpLogo` | Decoration and small parts |
+| `CornerMaze`, `LogoLoop`, `WordTitle`, `ItemIcon`, `ItemRows`, `ProjectLogo`, `TimskpLogo` | Decoration and small parts |
+| `PanelStack`, `Panel` | Panels stacked as the page scrolls |
 | `ContentCells`, `SidePanel` | Tiles that open the side panel (`data-side-open`) |
-| `PostCard`, `PostGrid`, `ChannelCard`, `MediaFeature` | Cards |
+| `PostCard`, `PostGrid`, `PhotoCard`, `SocialCard`, `ChannelCard`, `MediaFeature` | Cards |
 | `ContactForm`, `NewsletterForm` | Forms |
 | `FaqSection`, `Finder`, `FilterTabs`, `LetterIndex` | Questions, search and filters |
-| `ArticleBody`, `TableOfContents` (variants `article`, `sticky`, `sidebar`), `ShareLinks` | Long text |
+| `ArticleBody`, `TableOfContents` (variants `article`, `sidebar`), `ShareLinks` | Long text |
 
 Badges, buttons, inputs and the card itself are the base timui components (`components/Badge`, `Button`, `Input`, `Card`).
 

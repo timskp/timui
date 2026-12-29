@@ -5,6 +5,8 @@ import { Image } from 'astro:assets'
 import ArrowIcon from '../ArrowIcon.astro'
 import Badge from '../Badge.astro'
 import Button from '../Button.astro'
+import ProjectLogo from './ProjectLogo.astro'
+import { LEAD, SECTION_TITLE } from '../../lib/type'
 
 interface Props {
   image?: ImageMetadata
@@ -24,9 +26,9 @@ const { image, imageAlt = '', flip = false, badge, logo, title, titleId, paragra
   {image && <figure><Image src={image} alt={imageAlt} widths={[400, 640, 900].filter((w) => w <= image.width)} sizes="(min-width: 48rem) 40vw, 100vw" quality={80} /></figure>}
   <div class="words">
     {badge && <Badge variant={badge.variant}>{badge.label}</Badge>}
-    {logo && <img class="logo" src={logo.image.src} alt={logo.alt} width={logo.image.width} height={logo.image.height} />}
-    <h2 id={titleId}>{title}</h2>
-    {paragraphs.map((p) => <p>{p}</p>)}
+    {logo && <ProjectLogo image={logo.image} name={logo.alt} />}
+    <h2 id={titleId} class={SECTION_TITLE}>{title}</h2>
+    {paragraphs.map((p) => <p class:list={['max-w-lg', LEAD]}>{p}</p>)}
     {action && <Button href={action.href} size="lg" caps>{action.label}<ArrowIcon direction="right" /></Button>}
   </div>
 </div>
@@ -37,15 +39,10 @@ const { image, imageAlt = '', flip = false, badge, logo, title, titleId, paragra
   figure { position: relative; min-height: 26rem; margin: 0; border-right: 1px solid var(--color-border); }
   .flip figure { order: 2; border-right: 0; border-left: 1px solid var(--color-border); }
   figure :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .words { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1.25rem; padding: clamp(2rem, 4vw, 3rem) var(--pad, 2rem); }
-  h2 { margin: 0; font: 700 1.875rem/1.12 var(--font-display); letter-spacing: -.025em; color: var(--color-fg); text-wrap: balance; }
-  p { max-width: 32rem; margin: 0; line-height: 1.6; color: var(--color-fg-body); }
-  .logo { width: auto; height: 1.625rem; }
-  :global([data-theme='light']) .logo { filter: brightness(.62); }
+  .words { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1.25rem; padding: clamp(2rem, 4vw, 3rem) var(--cell-padding); }
   @media (max-width: 48rem) {
     .media-feature, .media-feature.flip { grid-template-columns: minmax(0, 1fr); }
     figure, .flip figure { order: 0; min-height: 0; aspect-ratio: 4 / 3; border: 0; border-bottom: 1px solid var(--color-border); }
     figure :global(img) { object-position: center 30%; }
   }
-  @media (max-width: 39.99rem) { h2 { font-size: 1.5rem; } }
 </style>

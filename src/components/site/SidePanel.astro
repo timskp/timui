@@ -6,6 +6,8 @@ import Button from '../Button.astro'
 import IconButton from '../IconButton.astro'
 import Icon from '../Icon.astro'
 import FaqSection from './FaqSection.astro'
+import ProjectLogo from './ProjectLogo.astro'
+import { LEAD, SECTION_TITLE } from '../../lib/type'
 
 interface Props { entries: any[]; closeLabel: string; faqTitle: string }
 const { entries, closeLabel, faqTitle } = Astro.props
@@ -19,12 +21,12 @@ const { entries, closeLabel, faqTitle } = Astro.props
     {entries.map((s) => (
       <article class="side-entry" data-side-entry={s.name} aria-labelledby={`side-${s.name}`} hidden>
         <div class="side-scroll">
-          {s.image && <Image src={s.image} alt={s.imageAlt} widths={[640, 960, 1280]} sizes="(min-width: 40rem) 32rem, 100vw" quality={82} class:list={['side-art', s.imageLight && 'on-dark', s.image.height > s.image.width && 'tall']} />}
-          {s.imageLight && <Image src={s.imageLight} alt="" widths={[640, 960, 1280]} sizes="(min-width: 40rem) 32rem, 100vw" quality={82} class="side-art on-light" />}
-          {s.brand?.logo && <img src={s.brand.logo.src} alt={s.brand.name} width={s.brand.logo.width} height={s.brand.logo.height} class="lockup" />}
-          <h2 class="h2" id={`side-${s.name}`}>{s.title}</h2>
-          <p class="p">{s.text}</p>
-          <FaqSection items={s.faq} title={faqTitle} idPrefix={`side-${s.name}-faq`} emitSchema={false} class="side-faq" />
+          {s.image && <Image src={s.image} alt={s.imageAlt} widths={[640, 960, 1280]} sizes="(min-width: 40rem) 32rem, 100vw" quality={82} class:list={['side-art', s.imageLight && 'in-data-[theme=light]:hidden', s.image.height > s.image.width && 'tall']} />}
+          {s.imageLight && <Image src={s.imageLight} alt="" widths={[640, 960, 1280]} sizes="(min-width: 40rem) 32rem, 100vw" quality={82} class="side-art hidden in-data-[theme=light]:block" />}
+          {s.brand?.logo && <ProjectLogo image={s.brand.logo} name={s.brand.name} />}
+          <h2 class={SECTION_TITLE} id={`side-${s.name}`}>{s.title}</h2>
+          <p class={LEAD}>{s.text}</p>
+          <FaqSection items={s.faq} title={faqTitle} idPrefix={`side-${s.name}-faq`} emitSchema={false} class="w-full" />
         </div>
         <div class="side-actions">
           <Button href={s.button.href} size="lg" caps>{s.button.label}<ArrowIcon direction="right" /></Button>
@@ -40,10 +42,9 @@ const { entries, closeLabel, faqTitle } = Astro.props
   .side { position: fixed; inset: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; color: var(--color-fg-body); overflow: clip; }
   .side::backdrop { background: var(--color-scrim); opacity: 0; transition: opacity .35s ease; }
   .side[data-shown]::backdrop { opacity: 1; }
-  .side-panel { position: absolute; inset: 0 0 0 auto; display: flex; flex-direction: column; width: min(34rem, calc(100% - .75rem)); border-left: 1px solid var(--color-border-strong); background: var(--color-card); outline: none; transform: translateX(100%); transition: transform .35s var(--ease); }
+  .side-panel { position: absolute; inset: 0 0 0 auto; display: flex; flex-direction: column; width: min(34rem, calc(100% - .75rem)); border-left: 1px solid var(--color-border-strong); background: var(--color-card); outline: none; transform: translateX(100%); transition: transform .35s var(--ease-out); }
   .side[data-shown] .side-panel { transform: none; }
   .side-bar { display: flex; flex: none; justify-content: flex-end; padding: .75rem 1.5rem; border-bottom: 1px solid var(--color-border); }
-  .side-bar button { width: 2.5rem !important; height: 2.5rem !important; min-width: 0 !important; padding: 0 !important; }
   .side-entry { display: flex; flex: 1; flex-direction: column; min-height: 0; }
   .side-entry[hidden] { display: none; }
   .side-scroll { display: flex; flex: 1; min-height: 0; flex-direction: column; align-items: flex-start; gap: 1.25rem; overflow-y: auto; overscroll-behavior: contain; padding: 1.5rem; scrollbar-width: thin; scrollbar-color: var(--color-border-strong) transparent; }
@@ -51,20 +52,12 @@ const { entries, closeLabel, faqTitle } = Astro.props
   /* The picture runs edge to edge; everything else shares the 1.5rem of a timui panel. */
   .side-art { align-self: stretch; margin: -1.5rem -1.5rem 0; width: calc(100% + 3rem); max-width: none; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: center top; border-bottom: 1px solid var(--color-border); }
   .side-art.tall { aspect-ratio: 1; object-position: center 30%; }
-  .side-faq { width: 100%; }
   .side-actions { display: flex; flex: none; padding: 1rem 1.5rem; border-top: 1px solid var(--color-border); }
   .side-actions > * { flex: 1; justify-content: center; }
 
-  /* Triggers on the page */
-  .row-open { display: flex; width: 100%; align-items: center; gap: .75rem; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; }
-  button.row-open, .cell-open, .card-open, .art-open { cursor: pointer; }
-  button.row-open:hover { color: var(--color-accent); }
-  .card-open { display: inline; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; }
-  .cell:has(.cell-open) { padding: 0; }
-  .cell-open { display: flex; width: 100%; flex: 1; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: 1.25rem; border: 0; background: none; font: inherit; color: inherit; text-align: left; }
-  .cell-open:focus-visible { outline-offset: -2px; }
-  .art-open { display: block; position: absolute; inset: 0; padding: 0; border: 0; background: none; }
-  .project-art { position: relative; }
+  /* Stopping smooth scroll must not take the scrollbar away: the page would jump sideways behind the panel. */
+  html.lenis.lenis-stopped { overflow: visible; }
+  @media (prefers-reduced-motion: reduce) { .side::backdrop, .side-panel { transition: none; } }
 </style>
 
 <script>

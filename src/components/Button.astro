@@ -4,6 +4,8 @@ interface Props {
   size?: 'sm' | 'md' | 'lg'
   /** Uppercase label with wide tracking (call-to-action style). */
   caps?: boolean
+  /** Takes the whole cell it is in on wide screens (its usual size below). */
+  fill?: boolean
   href?: string
   type?: 'button' | 'submit' | 'reset'
   disabled?: boolean
@@ -11,7 +13,7 @@ interface Props {
   [attr: string]: unknown
 }
 
-const { variant = 'primary', size = 'md', caps = false, href, type = 'button', disabled = false, class: className = '', ...rest } = Astro.props
+const { variant = 'primary', size = 'md', caps = false, fill = false, href, type = 'button', disabled = false, class: className = '', ...rest } = Astro.props
 const Tag = href ? 'a' : 'button'
 const attrs = href ? { href, 'aria-disabled': disabled || undefined } : { type, disabled }
 
@@ -41,6 +43,7 @@ const sizes = {
     variants[variant],
     sizes[size],
     caps && 'uppercase tracking-wider',
+    fill && 'lg:h-full lg:w-full',
     className,
   ]}
 >

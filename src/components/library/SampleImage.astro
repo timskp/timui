@@ -1,0 +1,8 @@
+---
+/** Picture of a component on a white plate, at its real width. */
+interface Props { src: string; alt: string; width: number; height: number }
+const { src, alt, width, height } = Astro.props
+---
+<div class="flex h-36 items-center justify-center overflow-hidden bg-[white] p-4">
+  <img class="max-h-full max-w-full object-contain" style={{ width: `${width}px` }} src={src} alt={alt} width={width} height={height} loading="lazy" decoding="async" />
+</div>

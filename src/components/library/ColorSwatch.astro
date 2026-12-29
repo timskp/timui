@@ -1,0 +1,6 @@
+---
+/** A color that copies its value on click (`data-copy-value`). */
+interface Props { value: string; label: string; copied: string }
+const { value, label, copied } = Astro.props
+---
+<button type="button" data-copy-value={value} data-copied={copied} aria-label={label} class="flex-1 cursor-pointer" style={{ backgroundColor: value }}></button>

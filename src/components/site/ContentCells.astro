@@ -1,19 +1,22 @@
 ---
-/** The home's tiles: the whole card opens the side panel of the item. */
+/** Tiles of what is inside: each one opens the side panel of its item. `columns` as in CellGrid. */
 import Card from '../Card.astro'
+import CellGrid from '../CellGrid.astro'
 import ItemIcon from './ItemIcon.astro'
+import ProjectLogo from './ProjectLogo.astro'
+import { CARD_TITLE_HOVER, TILE_TITLE } from '../../lib/type'
 
-interface Props { items: { title: string; icon: string; sidebar?: string; mark?: ImageMetadata; markAlt?: string }[]; class?: string }
-const { items, class: className = 'cells' } = Astro.props
+interface Props { items: { title: string; icon: string; sidebar?: string; mark?: ImageMetadata; markAlt?: string }[]; columns?: 1 | 2 | 3 | 4 | 'parent'; class?: string }
+const { items, columns = 4, class: className } = Astro.props
 ---
-<ul class={className}>
+<CellGrid columns={columns} class={className}>
   {items.map((it) => (
-    <li><Card class="cell">
-      <button type="button" class="cell-open" data-side-open={it.sidebar} aria-haspopup="dialog">
-        <span class="cell-icon"><ItemIcon name={it.icon} class="ico" /></span>
-        <span class="cell-name">{it.title}</span>
-        {it.mark && <img class="cell-mark" src={it.mark.src} alt={it.markAlt} />}
+    <li><Card flush interactive class="min-h-40">
+      <button type="button" class="flex w-full flex-1 cursor-pointer flex-col items-start gap-4 p-4 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent sm:p-6" data-side-open={it.sidebar} aria-haspopup="dialog">
+        <span class="inline-flex size-11 items-center justify-center bg-primary-soft"><ItemIcon name={it.icon} class="size-5" /></span>
+        <span class:list={['mt-auto wrap-anywhere', TILE_TITLE, CARD_TITLE_HOVER]}>{it.title}</span>
+        {it.mark && <ProjectLogo image={it.mark} name={it.markAlt ?? ''} class="h-3.5" />}
       </button>
     </Card></li>
   ))}
-</ul>
+</CellGrid>

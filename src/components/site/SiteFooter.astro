@@ -6,6 +6,6 @@ interface Props { columns: any[]; tagline: string; copyright: string; legal: { l
 const { columns, tagline, copyright, legal, homeHref, cookieLabel } = Astro.props
 ---
 <Footer columns={columns} tagline={tagline} copyright={copyright} legal={legal} mark>
-  <a slot="brand" href={homeHref} class="foot-logo" aria-label="timskp"><TimskpLogo /></a>
+  <a slot="brand" href={homeHref} class="mb-4 inline-flex text-accent" aria-label="timskp"><TimskpLogo /></a>
   <button slot="legal" type="button" data-open-cookie-prefs class="cursor-pointer border-0 bg-transparent p-0 hover:text-accent">{cookieLabel}</button>
 </Footer>

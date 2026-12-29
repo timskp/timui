@@ -2,6 +2,7 @@
 /** A linked article card on timui's Card: cover, small facts, title and summary. `featured` puts the cover beside the text. */
 import { Image } from 'astro:assets'
 import Card from '../Card.astro'
+import { CARD_TEXT, CARD_TITLE, CARD_TITLE_HOVER, LEAD, META, SECTION_TITLE } from '../../lib/type'
 
 interface Props {
   href: string
@@ -12,34 +13,17 @@ interface Props {
   meta?: { label: string; datetime?: string }[]
   heading?: 'h2' | 'h3'
   featured?: boolean
+  /** Facts under the title, at the foot of the card, instead of above it. */
+  metaLast?: boolean
   sizes?: string
 }
-const { href, title, text, image, meta = [], heading: Heading = 'h3', featured = false, sizes = featured ? '(min-width: 56rem) 50vw, 100vw' : '(min-width: 64rem) 30vw, (min-width: 36rem) 50vw, 100vw' } = Astro.props
+const { href, title, text, image, meta = [], heading: Heading = 'h3', featured = false, metaLast = false, sizes = featured ? '(min-width: 56rem) 50vw, 100vw' : '(min-width: 64rem) 30vw, (min-width: 36rem) 50vw, 100vw' } = Astro.props
 ---
-<Card href={href} class:list={['post-card', featured && 'featured']}>
-  {image && <Image src={image} alt="" widths={[400, 640, 960, 1280, 1600]} sizes={sizes} quality={82} loading={featured ? 'eager' : 'lazy'} />}
-  <span class="post-card-copy">
-    {meta.length > 0 && <span class="post-card-meta">{meta.map((m) => m.datetime ? <time datetime={m.datetime}>{m.label}</time> : <span>{m.label}</span>)}</span>}
-    <Heading class="post-card-title">{title}</Heading>
-    {text && <span class="post-card-text">{text}</span>}
+<Card flush href={href} class:list={['group h-full', featured && 'lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]']}>
+  {image && <Image src={image} alt="" widths={[400, 640, 960, 1280, 1600]} sizes={sizes} quality={82} loading={featured ? 'eager' : 'lazy'} class:list={['aspect-16/10 h-auto w-full object-cover', featured && 'lg:h-full']} />}
+  <span class:list={['flex flex-1 flex-col gap-3 p-6', featured && 'justify-center']}>
+    {meta.length > 0 && <span class:list={['flex flex-wrap gap-x-4 gap-y-1', META, metaLast && 'order-last mt-auto']}>{meta.map((m) => m.datetime ? <time datetime={m.datetime}>{m.label}</time> : <span>{m.label}</span>)}</span>}
+    <Heading class:list={[featured ? SECTION_TITLE : CARD_TITLE, CARD_TITLE_HOVER]}>{title}</Heading>
+    {text && <span class:list={['line-clamp-3', featured ? LEAD : CARD_TEXT]}>{text}</span>}
   </span>
 </Card>
-<style is:global>
-  .post-card { min-width: 0; height: 100%; padding: 0 !important; gap: 0 !important; color: inherit; text-decoration: none; }
-  .post-card img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
-  .post-card-copy { flex: 1; display: flex; flex-direction: column; gap: .75rem; padding: 1.25rem; }
-  .post-card-title { margin: 0; font: 700 1.125rem/1.25 var(--font-display); letter-spacing: -.025em; text-wrap: balance; color: var(--color-fg); transition: color var(--duration-base) var(--ease-out); }
-  .post-card:is(:hover, :focus-visible) .post-card-title { color: var(--color-accent); }
-  .post-card-text { font-size: .875rem; line-height: 1.55; color: var(--color-fg-muted); }
-  .post-card-meta { display: flex; flex-wrap: wrap; gap: .25rem 1rem; font: .75rem var(--font-mono); text-transform: uppercase; color: var(--color-fg-muted); }
-  .post-card.featured { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
-  .post-card.featured img { height: 100%; }
-  .post-card.featured .post-card-copy { justify-content: center; padding: clamp(1.25rem, 3vw, 2.5rem); }
-  .post-card.featured .post-card-title { font-size: 1.875rem; line-height: 1.12; }
-  .post-card.featured .post-card-text { font-size: 1rem; }
-  @media (max-width: 56rem) {
-    .post-card.featured { grid-template-columns: minmax(0, 1fr); }
-    .post-card.featured img { height: auto; }
-    .post-card.featured .post-card-copy { padding: 1.25rem; }
-  }
-</style>

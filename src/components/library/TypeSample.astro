@@ -1,0 +1,10 @@
+---
+/** A text style of a design system, drawn with its own font (or as an SVG drawing when `svg` is given). */
+interface Props { name: string; svg?: string; family?: string; size?: string; lineHeight?: string | number; weight?: string | number }
+const { name, svg, family, size, lineHeight, weight } = Astro.props
+---
+{svg ? (
+  <span class="block max-w-full text-fg [&>svg]:block [&>svg]:h-auto [&>svg]:max-w-full" role="img" aria-label={name} data-sample-type set:html={svg} />
+) : (
+  <span class="min-w-0 break-words text-fg" data-sample-type style={{ fontFamily: family, fontSize: size, lineHeight: lineHeight ?? '1.4', fontWeight: weight }}>{name}</span>
+)}

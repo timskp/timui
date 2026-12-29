@@ -37,7 +37,8 @@ Styles (`@timskp/timui/styles/...`):
 | --- | --- |
 | `tokens.css` | Color, font, type-size, motion variables. Dark by default, `html[data-theme="light"]` for light. |
 | `base.css` | Element defaults, transitions, view transitions, the `.frame` / `.tick-card` corner-marked panel, the FAQ panel. |
-| `index.css` | `tokens.css` + `base.css`. |
+| `index.css` | The one style base: `tokens.css`, `base.css`, `prose.css` and the utilities. |
+| `layout.css` | Generic `tk-*` layout classes for page sections (optional). |
 | `tailwind.css` | Tailwind v4 `@theme` block generated from the tokens (`bg-card`, `text-fg-muted`, `text-label`, ...). |
 | `fonts.css` | Optional `@font-face` rules for `/fonts/*.woff2`. |
 

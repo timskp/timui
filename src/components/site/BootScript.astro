@@ -21,7 +21,7 @@ const { routePath } = Astro.props
     } catch {}
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
     root.classList.add('motion')
-    // Arrival and reload get the preloader; moving inside the site gets the page sweep (site.css).
+    // Arrival and reload get the preloader; moving inside the site gets the page sweep (Preloader.astro).
     const how = performance.getEntriesByType('navigation')[0]?.type
     const inside = how === 'back_forward' || (how !== 'reload' && document.referrer.startsWith(location.origin + '/'))
     root.classList.add(...(inside ? ['internal', 'turning'] : ['preloading']))
@@ -29,3 +29,7 @@ const { routePath } = Astro.props
     setTimeout(() => { if (!window.siteReady) root.classList.remove('motion', 'preloading', 'turning') }, 5000)
   })()
 </script>
+<style is:global>
+  /* Waiting to enter; scripts/shell.js brings it in. */
+  .motion [data-reveal] { opacity: 0; }
+</style>

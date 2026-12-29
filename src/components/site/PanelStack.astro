@@ -1,0 +1,6 @@
+---
+/** Stack of `Panel`s, one over the other as the page scrolls. `count` is how many there are. */
+interface Props { count: number }
+const { count } = Astro.props
+---
+<div class="tk-scenes" style={`--n:${count}`}><ol class="tk-panels"><slot /></ol></div>

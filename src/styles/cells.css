@@ -1,0 +1,54 @@
+/*
+ * Cells that touch (CellGrid) and the lines between them.
+ * Each cell overlaps its neighbours by one pixel and draws its line on a layer above every cell's
+ * content, so no picture, color or neighbour can cover it. Hover only changes the color of the line.
+ * What is inside a cell keeps its border for the space, transparent. Unlayered: it must win over utilities.
+ */
+.tk-cells { display: grid; grid-template-columns: minmax(0, 1fr); }
+.tk-cells[data-columns='2'] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tk-cells[data-columns='3'] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tk-cells[data-columns='4'] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tk-cells[data-columns='parent'] { display: contents; }
+
+.tk-cells > *, .tk-cell { position: relative; display: grid; min-width: 0; margin: -1px 0 0 -1px; }
+.tk-cells > [hidden] { display: none; }
+:is(.tk-cells > *, .tk-cell) > * { border-color: transparent; }
+:is(.tk-cells > *, .tk-cell)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 1px solid var(--color-border);
+  pointer-events: none;
+  transition: border-color var(--duration-base) var(--ease-out);
+}
+:is(.tk-cells > *, .tk-cell):has(:focus-visible)::after { z-index: 3; border-color: var(--color-border-strong); }
+@media (hover: hover) { :is(.tk-cells > *, .tk-cell):hover::after { z-index: 3; border-color: var(--color-border-strong); } }
+/* A picture at the top of a cell stays 3px off its line, or the line is lost against it. The height does not change. */
+:is(.tk-cells > *, .tk-cell):has(> * > :is(img, picture, video):first-child)::after { box-shadow: inset 0 3px 0 var(--cell-gap, var(--color-bg)); }
+/* The corner marks of a card lie on top of the lines. */
+:is(.tk-cells, .tk-cell) .frame::before, :is(.tk-cells, .tk-cell) .frame::after { z-index: 4; }
+
+/* The action beside a heading (tk-bar) is a cell too on wide screens, with the line of a button. */
+@media (min-width: 64rem) {
+  .tk-bar-action { position: relative; display: grid; margin: -1px 0 -1px -1px; }
+  .tk-bar-action > * { border-color: transparent; }
+  .tk-bar-action::after { content: ''; position: absolute; inset: 0; z-index: 2; border: 1px solid var(--color-input); pointer-events: none; transition: border-color var(--duration-base) var(--ease-out); }
+  .tk-bar-action:is(:hover, :has(:focus-visible))::after { z-index: 3; border-color: var(--color-accent); }
+}
+
+/* Cells that end a row or a section share their last line with the first line of what follows. */
+.tk-section:has(+ .tk-section:not(.tk-section-flush)) > .tk-column > .tk-cells:last-child, .tk-letters-row > .tk-cells { margin-bottom: -1px; }
+
+/* A short last row is filled by stretching its cells, never leaving a hole. */
+.tk-cells[data-columns='2'] > :nth-child(odd):last-child { grid-column: span 2; }
+@media (min-width: 64rem) {
+  .tk-cells[data-columns='4'] > :nth-child(4n + 1):last-child { grid-column: span 4; }
+  .tk-cells[data-columns='4'] > :nth-child(4n + 1):nth-last-child(2), .tk-cells[data-columns='4'] > :nth-child(4n + 2):last-child, .tk-cells[data-columns='4'] > :nth-child(4n + 3):last-child { grid-column: span 2; }
+}
+@media (max-width: 63.99rem) { .tk-cells:is([data-columns='3'], [data-columns='4']) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 36rem) {
+  .tk-cells:is([data-columns='2'], [data-columns='3'], [data-columns='4']) { grid-template-columns: minmax(0, 1fr); }
+  .tk-cells[data-columns='2'] > :nth-child(odd):last-child { grid-column: auto; }
+}
+@media (prefers-reduced-motion: reduce) { :is(.tk-cells > *, .tk-cell, .tk-bar-action)::after { transition: none; } }

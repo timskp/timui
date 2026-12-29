@@ -4,6 +4,7 @@
  * keyboard keeps it open until Esc, a second click or a click outside. The logo lives in the panel.
  */
 import ArrowIcon from '../ArrowIcon.astro'
+import IconButton from '../IconButton.astro'
 import SocialIcon from '../SocialIcon.astro'
 import ThemeToggle from '../ThemeToggle.astro'
 import { Image } from 'astro:assets'
@@ -40,10 +41,10 @@ const { labels, items, homeHref, homeLabel, pageName, sectionNames, art, socials
     <figure class="menu-art frame">{art && <Image src={art} alt="" widths={[480, 800]} sizes="24rem" quality={80} />}</figure>
     <div class="menu-foot">
       <div class="menu-row menu-socials">
-        {socials.map((s) => <a href={s.href} target="_blank" rel="noopener" aria-label={s.label} title={s.label}><SocialIcon platform={s.platform as never} class="size-3.5" /></a>)}
+        {socials.map((s) => <IconButton href={s.href} target="_blank" rel="noopener" label={s.label}><SocialIcon platform={s.platform as never} class="size-4" /></IconButton>)}
       </div>
       <div class="menu-base">
-        <a href={`mailto:${email}`} class="mail">{email}</a>
+        <a href={`mailto:${email}`} class="text-sm text-fg-body hover:text-accent">{email}</a>
         <div class="menu-row menu-prefs">
           <div class="contents" transition:persist="theme">
             <ThemeToggle storageKey={themeKey} label={labels.theme} />
@@ -64,7 +65,7 @@ const { labels, items, homeHref, homeLabel, pageName, sectionNames, art, socials
   .rail:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -4px; }
   /* Two 2px lines on whole pixels, 8px from top to top so fractional screen scales round both alike, in a 44px area; they meet in the middle and cross. */
   .rail-icon { position: absolute; top: 1.125rem; left: calc((var(--bar) - 44px) / 2 - 1px); width: 44px; height: 44px; }
-  .rail-icon i { position: absolute; left: 12px; width: 20px; height: 2px; background: currentColor; transition: top .4s var(--ease), width .3s var(--ease), transform .4s var(--ease); }
+  .rail-icon i { position: absolute; left: 12px; width: 20px; height: 2px; background: currentColor; transition: top .4s var(--ease-out), width .3s var(--ease-out), transform .4s var(--ease-out); }
   .rail-icon i:first-child { top: 17px; }
   .rail-icon i:last-child { top: 25px; }
   @media (hover: hover) { .rail[aria-expanded='false']:hover .rail-icon i:last-child { width: 12px; } }
@@ -79,8 +80,8 @@ const { labels, items, homeHref, homeLabel, pageName, sectionNames, art, socials
   .rail-progress { position: absolute; bottom: 1.25rem; left: calc(50% - .5px); width: 1px; height: 4rem; background: var(--color-border-strong); }
   .rail-progress i { display: block; width: 100%; height: 100%; background: var(--color-brand-primary); transform: scaleY(0); transform-origin: top; }
   /* Entrance, after the preloader: the bar slides in, the icon is drawn, the name comes last. */
-  .motion:not(.preloading, .internal) .dock { animation: rail-in .55s var(--ease) backwards; }
-  .motion:not(.preloading, .internal) .rail-icon i { animation: rail-draw .4s var(--ease) .5s backwards; }
+  .motion:not(.preloading, .internal) .dock { animation: rail-in .55s var(--ease-out) backwards; }
+  .motion:not(.preloading, .internal) .rail-icon i { animation: rail-draw .4s var(--ease-out) .5s backwards; }
   .motion:not(.preloading, .internal) .rail-icon i:last-child { animation-delay: .6s; }
   .motion:not(.preloading, .internal) .rail-section { animation: rail-name .4s ease .95s backwards; }
   @keyframes rail-in { from { transform: translateX(100%); } }
@@ -91,18 +92,18 @@ const { labels, items, homeHref, homeLabel, pageName, sectionNames, art, socials
   .menu-scrim:has(+ .dock[data-open]) { opacity: 1; visibility: visible; }
 
   /* The panel grows out of the bar, as one block with it. */
-  .menu { position: absolute; inset: 0 100% 0 auto; display: flex; width: min(25rem, calc(100vw - var(--bar))); flex-direction: column; gap: 2rem; overflow-y: auto; overscroll-behavior: contain; padding: 0 2rem 1.25rem; border-left: 1px solid var(--color-border); background: var(--color-card); color: var(--color-fg); visibility: hidden; clip-path: inset(0 0 0 100%); transition: clip-path .5s var(--ease), visibility 0s .5s; }
-  .dock[data-open] .menu { visibility: visible; clip-path: inset(0); transition: clip-path .5s var(--ease); }
+  .menu { position: absolute; inset: 0 100% 0 auto; display: flex; width: min(25rem, calc(100vw - var(--bar))); flex-direction: column; gap: 2rem; overflow-y: auto; overscroll-behavior: contain; padding: 0 2rem 1.25rem; border-left: 1px solid var(--color-border); background: var(--color-card); color: var(--color-fg); visibility: hidden; clip-path: inset(0 0 0 100%); transition: clip-path .5s var(--ease-out), visibility 0s .5s; }
+  .dock[data-open] .menu { visibility: visible; clip-path: inset(0); transition: clip-path .5s var(--ease-out); }
   .menu > * { flex: none; }
   /* The logo sits on the same line as the icon of the bar. */
   .menu-logo { display: flex; height: 5rem; align-items: center; align-self: flex-start; margin-bottom: -.5rem; }
   .menu-logo svg { display: block; height: 1.5rem; width: auto; }
 
   .menu-list { margin: 0; padding: 0; list-style: none; }
-  .menu-list li, .menu-art, .menu-foot { opacity: 0; transform: translateX(1rem); transition: opacity .3s ease, transform .45s var(--ease); }
+  .menu-list li, .menu-art, .menu-foot { opacity: 0; transform: translateX(1rem); transition: opacity .3s ease, transform .45s var(--ease-out); }
   .dock[data-open] :is(.menu-list li, .menu-art, .menu-foot) { opacity: 1; transform: none; transition-delay: calc(.12s + var(--i, 6) * .035s); }
   .menu-list a { display: flex; min-height: 2.75rem; align-items: center; justify-content: space-between; gap: 1rem; font: 700 1.5rem var(--font-display); color: var(--color-fg); text-decoration: none; transition: color .2s ease; }
-  .menu-list a > :last-child { opacity: 0; transform: translateX(-.5rem); transition: opacity .2s ease, transform .3s var(--ease); }
+  .menu-list a > :last-child { opacity: 0; transform: translateX(-.5rem); transition: opacity .2s ease, transform .3s var(--ease-out); }
   .menu-list a[aria-current='page'] { color: var(--color-accent); }
   .menu-list a:focus-visible { color: var(--color-accent); }
   .menu-list a:focus-visible > :last-child { opacity: 1; transform: none; }
@@ -114,17 +115,15 @@ const { labels, items, homeHref, homeLabel, pageName, sectionNames, art, socials
 
   .menu-foot { display: grid; gap: .75rem; }
   .menu-row { display: flex; flex-wrap: wrap; gap: .25rem; }
-  .menu-socials { margin-left: -.5rem; }
   .menu-base { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-top: .75rem; border-top: 1px solid var(--color-border); }
-  .menu-prefs { flex-wrap: nowrap; margin-right: -.5rem; }
-  .menu-prefs [data-tk-theme-toggle], .menu-prefs [data-lang-open], .menu-socials a { display: inline-flex; width: 2rem; height: 2rem; min-width: 0; align-items: center; justify-content: center; padding: 0; border: 0; background: transparent; color: var(--color-fg-muted); transition: color .25s ease !important; }
-  @media (hover: hover) { .menu-prefs [data-tk-theme-toggle]:hover, .menu-prefs [data-lang-open]:hover, .menu-socials a:hover { background: transparent !important; color: var(--color-accent) !important; } }
+  .menu-prefs { flex-wrap: nowrap; }
   /* The language list opens upwards, inside the panel. */
   .menu-prefs .tk-menu { top: auto; bottom: 100%; right: 0; left: auto; margin: 0 0 .25rem; }
-  .menu .mail { font-size: .875rem; color: var(--color-fg-body); text-underline-offset: 4px; }
 
   /* Everything else fixed to the right edge steps to the left of the bar. */
   #mascot { right: calc(var(--bar) + .75rem) !important; }
+
+  @media (prefers-reduced-motion: reduce) { .rail-icon i, .menu, .menu-scrim, .menu-list li, .menu-list a > :last-child, .menu-art, .menu-foot, .dock[data-open] .menu { transition: none; } }
 
   /* Phones: a narrower bar. */
   @media (max-width: 40rem) {

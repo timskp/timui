@@ -1,0 +1,13 @@
+---
+/** A network in one line: icon, name and arrow. */
+import ArrowIcon from '../ArrowIcon.astro'
+import SocialIcon from '../SocialIcon.astro'
+import { CARD_SURFACE } from '../../lib/card'
+interface Props { href: string; label: string; platform: string }
+const { href, label, platform } = Astro.props
+---
+<a href={href} target="_blank" rel="noopener" class:list={['flex min-w-0 items-center gap-4 px-6 py-4', CARD_SURFACE]}>
+  <span class="inline-flex size-9 shrink-0 items-center justify-center bg-primary-soft text-accent"><SocialIcon platform={platform as never} class="size-4" /></span>
+  <span class="text-sm font-medium text-fg transition-colors group-hover:text-accent">{label}</span>
+  <ArrowIcon direction="up-right" class="ml-auto size-3.5 text-fg-muted" />
+</a>

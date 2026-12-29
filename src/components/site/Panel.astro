@@ -1,0 +1,20 @@
+---
+/** One panel of a `PanelStack`: picture (slot `art`) and words (default slot). With `sidebar` the picture opens that side panel. */
+interface Props {
+  index: number
+  id?: string
+  sidebar?: string
+  /** Two overlapping pictures. */
+  pair?: boolean
+  /** Portrait picture. */
+  tall?: boolean
+}
+const { index, id, sidebar, pair, tall } = Astro.props
+---
+<li class="tk-panel frame" id={id} style={`--i:${index}`}>
+  <div class="tk-panel-art" data-pair={pair ? '' : undefined} data-tall={tall ? '' : undefined}>
+    <slot name="art" />
+    {sidebar && <button type="button" data-side-open={sidebar} tabindex="-1" aria-hidden="true"></button>}
+  </div>
+  <div class="tk-panel-words"><slot /></div>
+</li>

@@ -1,0 +1,8 @@
+---
+/** A spacing (bar) or radius (square) token of a design system, at its real value. */
+interface Props { kind: 'space' | 'radius'; value: string }
+const { kind, value } = Astro.props
+---
+{kind === 'space'
+  ? <span class="min-w-0"><span class="block h-3 bg-accent" data-sample-space={value} style={{ width: value }} /></span>
+  : <span class="block size-24 border border-accent bg-primary-soft" data-sample-radius={value} style={`border-radius: ${value} !important`} />}

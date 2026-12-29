@@ -1,24 +1,76 @@
-/* Long-form legal copy rendered from Markdown */
-@layer components {
-  .prose {
-    @apply max-w-2xl text-base leading-relaxed text-fg-body;
-  }
-  .prose h2 {
-    @apply mt-10 mb-3 text-lg text-fg;
-  }
-  .prose p,
-  .prose ul,
-  .prose ol {
-    @apply mb-4;
-  }
-  .prose ul {
-    @apply list-disc pl-5;
-  }
-  .prose ol {
-    @apply list-decimal pl-5;
-  }
-  .prose a {
-    @apply text-accent underline underline-offset-4;
-  }
+/* Long text from Markdown: the one typography for it on every site (ArticleBody wraps it). */
+.prose-timlib {
+  color: var(--color-fg-body);
+  font-family: var(--font-sans);
+  font-size: 0.96875rem;
+  line-height: 1.78;
+  width: 100%;
 }
 
+.prose-timlib h2 {
+  color: var(--color-fg);
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  margin-top: 2.5rem;
+  margin-bottom: 0.875rem;
+}
+
+.prose-timlib h3 {
+  color: var(--color-fg);
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  margin-top: 1.75rem;
+  margin-bottom: 0.6rem;
+}
+
+.prose-timlib p {
+  margin-bottom: 1.15rem;
+}
+
+.prose-timlib ul,
+.prose-timlib ol {
+  margin-bottom: 1.25rem;
+  padding-left: 1.35rem;
+  list-style: square;
+}
+
+.prose-timlib li {
+  margin-bottom: 0.45rem;
+}
+
+.prose-timlib strong {
+  color: var(--color-fg);
+  font-weight: 600;
+}
+
+.prose-timlib a {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.prose-timlib code {
+  font-family: var(--font-mono);
+  background: var(--color-muted);
+  border: 1px solid var(--color-border);
+  padding: 0.1rem 0.35rem;
+  font-size: 0.85em;
+  color: var(--color-accent-mint);
+}
+
+.prose-timlib pre {
+  margin-bottom: 1.25rem;
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  background: var(--color-card);
+  padding: 1rem;
+  font-size: 0.85rem;
+}
+
+.prose-timlib pre code {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-size: inherit;
+  color: inherit;
+}

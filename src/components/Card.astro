@@ -3,10 +3,14 @@ interface Props {
   href?: string
   /** Emerald-tinted card with accent corner marks (sponsored / featured). */
   accent?: boolean
+  /** No inner padding: a picture or a button runs edge to edge and brings its own. */
+  flush?: boolean
+  /** The whole card reacts like a link (something inside opens a panel). Titles inside may use group-hover. */
+  interactive?: boolean
   class?: string
   [attr: string]: unknown
 }
-const { href, accent = false, class: className = '', ...rest } = Astro.props
+const { href, accent = false, flush = false, interactive = false, class: className = '', ...rest } = Astro.props
 const Tag = href ? 'a' : 'div'
 ---
 
@@ -14,11 +18,12 @@ const Tag = href ? 'a' : 'div'
   {...(href ? { href } : {})}
   {...rest}
   class:list={[
-    'frame flex flex-col gap-4 border p-6 text-fg-body no-underline',
+    flush ? 'frame flex flex-col border text-fg-body no-underline' : 'frame flex flex-col gap-4 border p-6 text-fg-body no-underline',
     accent
       ? 'tick-card-accent border-primary/50 bg-primary-soft/15 hover:border-accent'
       : 'border-border bg-card hover:border-border-strong',
-    href && 'hover:bg-surface-hover',
+    (href || interactive) && 'hover:bg-surface-hover',
+    interactive && 'group cursor-pointer',
     className,
   ]}
 >
