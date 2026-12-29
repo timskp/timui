@@ -13,7 +13,6 @@ Importe de `@timskp/timui/components/library/<Nome>.astro`. Textos e dados chega
 | `ListingAd` | Ad card inside a listing: one piece in three shapes, matching the cards around it. tall sits in the picture gallery, medium beside the tool-like cards, compact beside the library cards and row beside the alternatives. The logo sits where the neighbours have theirs. |
 | `ListingGrid` | The listing toolbar: search, filters, sort, type tabs and "load more". |
 | `MobileNav` | Phones and tablets: a bottom bar with the main sections and search, and a "More" sheet with the rest. |
-| `PartnerNote` | Small "affiliate link" mark shown next to an outbound partner link. |
 | `PromptCard` | The only card for prompts, wherever they are listed. Image prompts are a vertical picture; UI prompts get an interface preview on top of the text. |
 | `PromptCopyScript` | Copies a prompt ([data-copy-prompt]). |
 | `PromptTabs` | Tabs of the prompt page; each panel is the slot named after its tab. |

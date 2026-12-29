@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.19.1
+- Removed `library/PartnerNote`: the sites show no affiliate-link mark.
+
 ## 0.19.0
 - Components only: the page sections of timskp.com moved back to that site, with their styles and `scripts/flow.js`. `styles/{sections,pages,grid,flow,blocks}.css` are gone; `styles/components.css` and `styles/finder.css` keep what components need.
 - One `Tabs` piece for the three tab rows and one `TableOfContents` (variants `article`, `sticky`, `sidebar`); `PageToc` removed.

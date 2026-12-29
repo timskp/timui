@@ -5,7 +5,6 @@
  */
 import ArrowIcon from '../ArrowIcon.astro'
 import TableOfContents from '../site/TableOfContents.astro'
-import PartnerNote from './PartnerNote.astro'
 import ToolLogo from './ToolLogo.astro'
 interface Props { customLogo?: boolean; name?: string; logoSrc?: string; logoSize?: 'md' | 'lg'; actions?: any[]; ads?: any[]; toc?: { id: string; label: string }[]; tocLabel: string }
 const { customLogo = false, name, logoSrc, logoSize = 'lg', actions = [], ads = [], toc = [], tocLabel } = Astro.props
@@ -43,7 +42,6 @@ const variants = {
                 <span>{action.label}</span>
                 <ArrowIcon direction={external ? 'up-right' : 'right'} class="size-3.5" />
               </Tag>
-              {external && action.partner && <PartnerNote {...action.partner} />}
             </>
           )
         })}
